@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>כותרת מונפשת: בחירת כניסה</title>
+<meta name="description" content="מסך בדיקה: בחירת כניסה לכותרת מונפשת מתוך שלוש אפשרויות, עם תצוגה חיה.">
+<!--
+  מסך בדיקה למרחב ב-Muse: כותרת מונפשת עם שלוש כניסות לבחירה. בנוי למסך טלפון: הכול נכנס בלי גלילה.
+
+  מה קבוע ונשאר בדיוק כמו שהוא: הצבעים, הגדלים, המרווחים, הטקסטים, ושלוש הכניסות שב-ANIMS
+  (המספרים שם הם האנימציה עצמה: משך, השהיה בין אותיות, מרחק, טשטוש), והפונקציה draw שמציירת אותן.
+  מה מתחבר ל-Muse: רק שלוש הפונקציות שבאובייקט MUSE בסוף הקובץ (load, save, send).
+  הפונט: המשתנה font בראש ה-CSS. אין בקובץ פונט ספציפי: אם למשתמש יש פונט מותג, שמים אותו שם ראשון. לא מטמיעים פונט של מישהו אחר.
+-->
+<style>
+  :root{
+    /* הפונט של המשתמש. אם יש לו פונט מותג, שמים אותו ראשון ברשימה. בלי פונט מותג נשארת הרשימה הזאת. */
+    --font: "Heebo", "Rubik", "Assistant", "Arial Hebrew", Arial, sans-serif;
+    --ink:#000000; --mustard:#E8B828; --rose:#D4ADA4; --blush:#f0e1dd; --cream:#fbf6ef; --white:#ffffff;
+    --line:#e3d3cc; --soft:#6b5f5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; height:100%}
+  body{font-family:var(--font); color:var(--ink); background:var(--cream); line-height:1.3; -webkit-text-size-adjust:100%}
+  /* עמודה אחת צרה. הבמה היא החלק היחיד שמתכווץ כשהמסך נמוך. */
+  .app{max-width:430px; height:100%; max-height:740px; margin:0 auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+  .field{width:100%; font-family:inherit; font-size:18px; font-weight:700; color:var(--ink); background:var(--white);
+         border:2px solid var(--line); border-radius:12px; padding:9px 12px; outline:none; flex:none}
+  .field:focus{border-color:var(--mustard)}
+  .stagebox{flex:1 1 auto; min-height:120px; display:flex; justify-content:center}
+  /* הבמה ממלאת את הגובה שנשאר: במסך נמוך רואים את הכותרת והראש, במסך גבוה יותר מהפריים. אין רווח ריק. */
+  .stage{position:relative; width:min(100%,300px); height:100%; max-height:calc(min(100vw - 24px, 300px) * 16 / 9);
+         background:var(--blush); border:2px solid var(--line); border-radius:18px; overflow:hidden}
+  .frame{position:absolute; top:0; left:0; right:0; aspect-ratio:9/16}
+  .fig{position:absolute; left:50%; transform:translateX(-50%); background:var(--rose)}
+  .fig.head{top:36%; width:30%; height:19%; border-radius:42% 42% 38% 38%}
+  .fig.body{top:57%; width:66%; height:50%; border-radius:26% 26% 0 0}
+  .title{position:absolute; top:12%; left:6%; right:6%; text-align:center; font-weight:800; line-height:1.14; color:var(--ink)}
+  /* יחידות הכותרת: כל מילה וכל אות במקום שלה מההתחלה, רק נעשות גלויות */
+  .w{display:inline-block; white-space:nowrap}
+  .l{display:inline-block; will-change:transform,opacity,filter}
+  .cur{position:absolute; width:3px; background:var(--mustard); border-radius:2px; opacity:0; pointer-events:none}
+  /* שלוש הכניסות בשורה אחת. לחיצה על אחת מנגנת אותה על הבמה. */
+  .opts{flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+  .opt{display:flex; align-items:center; justify-content:center; gap:6px; height:46px; font-family:inherit; color:var(--ink);
+       background:var(--white); border:2px solid var(--line); border-radius:12px; padding:0 4px; cursor:pointer; overflow:hidden}
+  .opt .num{flex:none; font-size:13px; font-weight:800; width:20px; height:20px; border-radius:6px; background:var(--blush);
+            display:flex; align-items:center; justify-content:center}
+  .opt .t{position:relative; font-size:17px; font-weight:800; white-space:nowrap}
+  .opt[aria-checked="true"]{background:var(--mustard); border-color:var(--mustard)}
+  .opt[aria-checked="true"] .num{background:var(--white)}
+  .opt:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
+  .brief{flex:none; margin:0; font-size:13px; color:var(--soft); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bar{flex:none; display:flex; gap:8px}
+  .btn{font-family:inherit; font-size:17px; font-weight:800; color:var(--ink); border-radius:999px; padding:11px 16px; cursor:pointer;
+       border:2px solid var(--ink); background:var(--white)}
+  .btn.main{flex:1; background:var(--mustard); border-color:var(--mustard)}
+  .toast{position:fixed; bottom:74px; left:50%; transform:translateX(-50%); background:var(--white); border:2px solid var(--mustard);
+         border-radius:12px; padding:8px 14px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s;
+         max-width:92vw; text-align:center}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <input class="field" id="text" type="text" maxlength="40" autocomplete="off" aria-label="הכותרת" placeholder="הכותרת" value="בלי תוכנת עריכה">
+  <div class="stagebox">
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="frame">
+        <div class="fig head"></div><div class="fig body"></div>
+        <div class="title" id="stageTitle"></div>
+      </div>
+    </div>
+  </div>
+  <div class="opts" id="opts" role="radiogroup" aria-label="איך הכותרת נכנסת"></div>
+  <p class="brief" id="brief"></p>
+  <div class="bar">
+    <button class="btn main" id="send" type="button">שליחה למיוז</button>
+    <button class="btn" id="copy" type="button">העתקה</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- שלוש הכניסות. המספרים כאן הם האנימציה: אותם מספרים בתצוגה ובסרטון. ---------- */
+/* unit: על מה האנימציה רצה (letter = אות אחרי אות, word = מילה אחרי מילה).
+   dur: כמה זמן נכנסת יחידה אחת (שניות). gap: ההשהיה בין יחידה ליחידה. cap: כל הכניסה לא ארוכה מזה. */
+const ANIMS = [
+  { id:'rise', name:'עולות', full:'אותיות עולות',
+    unit:'letter', dur:0.42, gap:0.055, cap:0.8, distance:1.0, blur:8 },
+  { id:'type', name:'הקלדה', full:'הקלדה עם סמן',
+    unit:'letter', dur:0, gap:0.06, cap:0.8, cursorStays:0.5, blink:0.25 },
+  { id:'pop', name:'קופצות', full:'מילה אחרי מילה, קופצת ומתיישבת',
+    unit:'word', dur:0.28, gap:0.14, cap:0.8, from:0.6, over:1.06 }
+];
+const HOLD = 2.6;                         /* כמה זמן הכותרת עומדת בתצוגה לפני שהיא חוזרת */
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const outCubic = (p) => 1 - Math.pow(1 - p, 3);
+
+/* כמה זמן אחרי תחילת הכניסה מתחילה היחידה מספר i, מתוך n יחידות */
+function startOf(a, i, n){
+  const room = Math.max(0, a.cap - a.dur);
+  const gap = n > 1 ? Math.min(a.gap, room / (n - 1)) : 0;
+  return i * gap;
+}
+function lengthOf(a, n){ return startOf(a, n - 1, n) + a.dur + (a.id === 'type' ? a.cursorStays : 0); }
+
+/* המצב של כל יחידה ברגע t (שניות מתחילת הכניסה). זו הפונקציה היחידה שמציירת, בתצוגה ובסרטון. */
+function draw(a, view, t){
+  const us = a.unit === 'word' ? view.words : view.letters, n = us.length;
+  if (a.id === 'rise'){
+    for (let i = 0; i < n; i++){
+      const e = outCubic(clamp((t - startOf(a, i, n)) / a.dur));
+      us[i].style.opacity = e;
+      us[i].style.transform = 'translateY(' + ((1 - e) * a.distance * 100) + '%)';
+      us[i].style.filter = e < 1 ? 'blur(' + ((1 - e) * a.blur) + 'px)' : 'none';
+    }
+  } else if (a.id === 'type'){
+    let shown = 0;
+    for (let i = 0; i < n; i++){ const on = t >= startOf(a, i, n); us[i].style.opacity = on ? 1 : 0; if (on) shown = i + 1; }
+    const end = startOf(a, n - 1, n), c = view.cursor;
+    const after = t - end;
+    const visible = t >= 0 && after < a.cursorStays && (after < 0 || Math.floor(after / a.blink) % 2 === 0);
+    c.style.opacity = visible ? 1 : 0;
+    if (visible && view.boxes.length){
+      const b = view.boxes[Math.max(0, shown - 1)];
+      c.style.left = (shown ? b.left - 5 : b.right + 2) + 'px'; c.style.top = (b.top + b.height * 0.1) + 'px'; c.style.height = (b.height * 0.8) + 'px';
+    }
+  } else if (a.id === 'pop'){
+    for (let i = 0; i < n; i++){
+      const p = clamp((t - startOf(a, i, n)) / a.dur);
+      const s = p < 0.7 ? a.from + (a.over - a.from) * outCubic(p / 0.7) : a.over + (1 - a.over) * ((p - 0.7) / 0.3);
+      us[i].style.opacity = clamp(p * 3);
+      us[i].style.transform = 'scale(' + s + ')';
+    }
+  }
+}
+
+/* ---------- פריסת הכותרת: מילה שלמה קודם, ורק אז עוטפים אותיות. מילה באנגלית או מספר נכנסים כיחידה אחת. ---------- */
+function layout(el, text, a){
+  el.textContent = '';
+  const view = { words:[], letters:[], boxes:[], cursor:null };
+  const parts = text.trim().split(/\s+/).filter(Boolean);
+  parts.forEach((word, wi) => {
+    const w = document.createElement('span'); w.className = 'w';
+    const runs = word.match(/[$€₪]?[A-Za-z0-9]+(?:[.,:\/][A-Za-z0-9]+)*%?|[^A-Za-z0-9]/g) || [];
+    runs.forEach((r) => {
+      const l = document.createElement(/[A-Za-z0-9]/.test(r) ? 'bdi' : 'span'); l.className = 'l'; l.textContent = r;
+      w.appendChild(l); view.letters.push(l);
+    });
+    el.appendChild(w); view.words.push(w);
+    if (wi < parts.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  const c = document.createElement('div'); c.className = 'cur'; el.appendChild(c); view.cursor = c;
+  (a.unit === 'word' ? view.words : view.letters).forEach((u) => { u.style.opacity = 0; });
+  const base = el.getBoundingClientRect();
+  view.boxes = view.letters.map((l) => { const r = l.getBoundingClientRect(); return { left:r.left - base.left, right:r.right - base.left, top:r.top - base.top, height:r.height }; });
+  return view;
+}
+
+/* ---------- נגן: מריץ כניסה אחת על אלמנט אחד, שוב ושוב ---------- */
+const players = [];
+function player(el, getAnim, getText, offset){
+  const p = { el, getAnim, getText, offset, view:null, anim:null, t0:0 };
+  p.reset = () => { p.anim = getAnim(); p.view = layout(el, getText(), p.anim); p.t0 = performance.now() + offset * 1000; };
+  players.push(p); return p;
+}
+function tick(now){
+  players.forEach((p) => {
+    if (!p.view) return;
+    const n = (p.anim.unit === 'word' ? p.view.words : p.view.letters).length; if (!n) return;
+    const cycle = lengthOf(p.anim, n) + HOLD;
+    let t = (now - p.t0) / 1000; if (t > 0) t = t % cycle;
+    draw(p.anim, p.view, t);
+  });
+  requestAnimationFrame(tick);
+}
+
+/* ---------- המסך ---------- */
+const $ = (id) => document.getElementById(id);
+const KEY = 'title-picker-v2';
+const state = { text:'בלי תוכנת עריכה', anim:'rise' };
+const byId = (id) => ANIMS.find((a) => a.id === id) || ANIMS[0];
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+/* מה שנשלח ל-Muse: הכותרת, הכניסה שנבחרה, והמספרים שלה, כדי שהסרטון ייבנה מאותם מספרים שבתצוגה. */
+function briefText(){
+  const a = byId(state.anim), n = ANIMS.indexOf(a) + 1;
+  const numbers = {}; Object.keys(a).forEach((k) => { if (k !== 'name' && k !== 'full') numbers[k] = a[k]; });
+  return 'כותרת גדולה למעלה: "' + state.text.trim() + '"\n' +
+         'כניסה: ' + n + ', ' + a.full + '\n' +
+         'המספרים של הכניסה: ' + JSON.stringify(numbers);
+}
+function paint(){
+  const a = byId(state.anim), n = ANIMS.indexOf(a) + 1;
+  document.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === state.anim ? 'true' : 'false'));
+  $('brief').innerHTML = 'יישלח: "' + esc(state.text.trim()) + '", כניסה <bdi>' + n + '</bdi>';
+  $('stageTitle').style.fontSize = ($('stage').clientWidth * 0.118) + 'px';
+  players.forEach((p) => p.reset());
+}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+function build(){
+  const saved = MUSE.load(); if (saved && saved.text && saved.anim){ state.text = saved.text; state.anim = saved.anim; }
+  $('text').value = state.text;
+  ANIMS.forEach((a, i) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt'; o.dataset.id = a.id;
+    o.setAttribute('role', 'radio'); o.setAttribute('aria-label', (i + 1) + ', ' + a.full);
+    o.innerHTML = '<span class="num" aria-hidden="true"><bdi>' + (i + 1) + '</bdi></span><span class="t" aria-hidden="true">' + esc(a.name) + '</span>';
+    o.addEventListener('click', () => { state.anim = a.id; MUSE.save(state); paint(); });
+    $('opts').appendChild(o);
+  });
+  player($('stageTitle'), () => byId(state.anim), () => state.text, 0.2);
+  $('text').addEventListener('input', (e) => { state.text = e.target.value || ' '; MUSE.save(state); paint(); });
+  $('copy').addEventListener('click', () => {
+    const done = () => toast('הסיכום הועתק');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(briefText()).then(done, () => toast('לא הצלחתי להעתיק'));
+    else toast('לא הצלחתי להעתיק');
+  });
+  $('send').addEventListener('click', () => MUSE.send(briefText()));
+  window.addEventListener('resize', paint);
+  const start = () => { paint(); requestAnimationFrame(tick); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+}
+
+/* ---------- החיבור ל-Muse: רק שלוש הפונקציות האלה מתחלפות. כל השאר נשאר כמו שהוא. ---------- */
+/* ההודעות למשתמש אחרי שליחה. משתמשים רק בשתי אלה, בלי לנסח חדשות: הן ניטרליות, ומתאימות לכל מי שיקבל את המרחב. */
+const SENT = 'נשלח ל-Muse.';
+const FAILED = 'השליחה לא הצליחה. אפשר לנסות שוב, או ללחוץ "העתקה" ולהדביק את הסיכום ב-Muse.';
+const MUSE = {
+  /* load: מחזיר את מה שנשמר ({text, anim}) או null. כאן: בדפדפן. במרחב: בשמירה של המרחב. */
+  load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  /* save: שומר את הבחירה, כדי שתחכה בביקור הבא. */
+  save(s){ try { localStorage.setItem(KEY, JSON.stringify({ text:s.text, anim:s.anim })); } catch (e) {} },
+  /* send: שולח את הסיכום ל-Muse ומפעיל עריכה. כאן, מחוץ ל-Muse, רק מראה שהיה נשלח. */
+  /* במרחב: אחרי שליחה שהצליחה toast(SENT), ואחרי שליחה שנכשלה toast(FAILED). */
+  send(brief){ toast(FAILED); }
+};
+build();
+</script>
+</body>
+</html>
