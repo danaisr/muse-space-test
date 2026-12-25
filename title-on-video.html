@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>כותרת על סרטון</title>
+<meta name="description" content="מסך בדיקה: מעלים סרטון או תמונה, בוחרים כותרת וכניסה, לוחצים ערוך, והתוצאה חוזרת למסך.">
+<!--
+  הוראות התקנה ל-Muse. המשתמש ביקש להתקין את המרחב הזה, וכל מה שצריך כתוב כאן.
+  זה מרחב בדיקה: הוא בודק אם במרחב אפשר להעלות קובץ, להפעיל עריכה מכפתור, ולהחזיר את התוצאה למסך.
+
+  1. בונים מרחב בשם "כותרת על סרטון" בדיוק לפי הקוד שבקובץ: אותם צבעים, גדלים, מרווחים, טקסטים ופריסה,
+     ארבע הכניסות שב-ANIMS עם אותם מספרים (המספרים הם האנימציה עצמה), שלושת הסגנונות שב-STYLES, ופונקציות הציור ו-layout.
+     לא מעצבים מחדש, ולא מוסיפים כותרות, הסברים, שדות או כפתורים. המסך בנוי לטלפון.
+  2. מחליפים רק את הפונקציות שבאובייקט MUSE בסוף הקובץ (load, save, upload, send, check), לפי ההערות שלידן.
+  3. הפונט: המשתנה font בראש ה-CSS. אם למשתמש יש פונט מותג, הוא ראשון ברשימה. לא מטמיעים פונט של מישהו אחר.
+  4. ההודעות למשתמש בתוך המרחב: רק אלה שבאובייקט MSG, כמו שהן כתובות.
+  5. לא מזייפים. אם אחד משלושת הדברים לא אפשרי במרחב (לקבל קובץ שהמשתמש העלה, להפעיל עריכה מהכפתור,
+     להחזיר את הסרטון המוכן למסך), הפונקציה שלו מחזירה כישלון והמסך יציג את ההודעה המתאימה. לא מציגים הצלחה שלא קרתה.
+  6. כשהמרחב מוכן, כותבים למשתמש הודעה קצרה אחת, בלי פרטים טכניים:
+     "המרחב מוכן. אפשר להעלות בו תמונה או סרטון, לבחור כותרת וללחוץ 'ערוך'."
+     ומתחתיה שלוש שורות, כן או לא לכל אחת: העלאת קובץ במרחב, הפעלת עריכה מהכפתור, החזרת הסרטון למסך.
+  7. את הסרטון המוכן שולחים תמיד גם בשיחה הראשית, כדי שהמשתמש יקבל אותו גם אם המסך לא מצליח להציג אותו.
+-->
+<style>
+  :root{
+    /* הפונט של המשתמש. אם יש לו פונט מותג, שמים אותו ראשון ברשימה. */
+    --font: "Heebo", "Rubik", "Assistant", "Arial Hebrew", Arial, sans-serif;
+    --ink:#000000; --mustard:#E8B828; --rose:#D4ADA4; --blush:#f0e1dd; --cream:#fbf6ef; --white:#ffffff;
+    --line:#e3d3cc; --soft:#6b5f5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; height:100%}
+  body{font-family:var(--font); color:var(--ink); background:var(--cream); line-height:1.3; -webkit-text-size-adjust:100%}
+  [hidden]{display:none !important}
+  .app{max-width:430px; height:100%; max-height:760px; margin:0 auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+  .field{width:100%; font-family:inherit; font-size:18px; font-weight:700; color:var(--ink); background:var(--white);
+         border:2px solid var(--line); border-radius:12px; padding:9px 12px; outline:none; flex:none}
+  .field:focus{border-color:var(--mustard)}
+  .stagebox{flex:1 1 auto; min-height:140px; display:flex; justify-content:center}
+  /* הבמה: כאן מעלים את הקובץ, רואים אותו עם הכותרת מעליו, ובסוף רואים את הסרטון המוכן */
+  .stage{position:relative; width:min(100%,300px); height:100%; max-height:calc(min(100vw - 24px, 300px) * 16 / 9);
+         background:var(--blush); border:2px dashed var(--ink); border-radius:18px; overflow:hidden; cursor:pointer;
+         font-family:inherit; color:var(--ink); padding:0}
+  .stage.has{border-style:solid; border-color:var(--line)}
+  .stage .ask{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+              font-size:17px; font-weight:800; text-align:center; padding:0 16px}
+  .stage .ask .plus{font-size:44px; line-height:1}
+  .stage img, .stage video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .title{position:absolute; top:10%; left:6%; right:6%; text-align:center; font-weight:800; line-height:1.14; color:var(--ink);
+         -webkit-text-stroke:5px var(--white); paint-order:stroke fill; pointer-events:none}
+  .w{display:inline-block; white-space:nowrap}
+  .l{display:inline-block; will-change:transform,opacity,filter}
+  .cur{position:absolute; width:3px; background:var(--mustard); border-radius:2px; opacity:0; pointer-events:none}
+  .opts{flex:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+  .opt{height:44px; font-family:inherit; font-size:16px; font-weight:800; color:var(--ink); background:var(--white);
+       border:2px solid var(--line); border-radius:12px; padding:0 4px; cursor:pointer; white-space:nowrap; overflow:hidden}
+  .opt[aria-checked="true"]{background:var(--mustard); border-color:var(--mustard)}
+  .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .status{flex:none; margin:0; min-height:18px; font-size:14px; font-weight:700; text-align:center}
+  .btn{flex:none; width:100%; font-family:inherit; font-size:18px; font-weight:800; color:var(--ink); border-radius:999px; padding:12px 16px;
+       cursor:pointer; border:2px solid var(--mustard); background:var(--mustard)}
+  .btn:disabled{opacity:.4; cursor:default}
+</style>
+</head>
+<body>
+<div class="app">
+  <input id="file" type="file" accept="video/*,image/*" hidden>
+  <div class="stagebox">
+    <button class="stage" id="stage" type="button" aria-label="להעלות סרטון או תמונה">
+      <span class="ask" id="ask"><span class="plus">+</span><span>להעלות סרטון או תמונה</span></span>
+      <span class="title" id="stageTitle" aria-hidden="true"></span>
+    </button>
+  </div>
+  <input class="field" id="text" type="text" maxlength="40" autocomplete="off" aria-label="הכותרת" placeholder="הכותרת" value="בלי תוכנת עריכה">
+  <div class="opts" id="opts" role="radiogroup" aria-label="איך הכותרת נכנסת"></div>
+  <div class="opts three" id="styles" role="radiogroup" aria-label="סגנון העריכה"></div>
+  <p class="status" id="status" role="status"></p>
+  <button class="btn" id="go" type="button" disabled>ערוך</button>
+</div>
+
+<script>
+/* ---------- עזרים של האנימציה. נשלחים עם הבקשה כמו שהם. ---------- */
+function clamp(v){ return Math.max(0, Math.min(1, v)); }
+function outCubic(p){ return 1 - Math.pow(1 - p, 3); }
+/* כמה שניות אחרי תחילת הכניסה מתחילה היחידה מספר i, מתוך n יחידות */
+function startOf(a, i, n){
+  const room = Math.max(0, a.cap - a.dur);
+  const gap = n > 1 ? Math.min(a.gap, room / (n - 1)) : 0;
+  return i * gap;
+}
+
+/* ---------- ארבע הכניסות. כל פונקציה מציירת את המצב ברגע t, ונשלחת עם הבקשה כמו שהיא. ---------- */
+/* a = המספרים של הכניסה. us = האותיות (או המילים), לפי סדר הקריאה. t = שניות מתחילת הכניסה. */
+function drawLand(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const e = outCubic(clamp((t - startOf(a, i, us.length)) / a.dur));
+    us[i].style.opacity = e;
+    us[i].style.transform = 'scale(' + (a.from + (1 - a.from) * e) + ')';
+  }
+}
+function drawRise(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const e = outCubic(clamp((t - startOf(a, i, us.length)) / a.dur));
+    us[i].style.opacity = e;
+    us[i].style.transform = 'translateY(' + ((1 - e) * a.distance * 100) + '%)';
+    us[i].style.filter = e < 1 ? 'blur(' + ((1 - e) * a.blur) + 'px)' : 'none';
+  }
+}
+/* cursor = פס דק בצבע ההדגשה. boxes = המקום של כל אות (left, right, top, height) בתוך הכותרת. */
+function drawType(a, us, t, cursor, boxes){
+  let shown = 0;
+  for (let i = 0; i < us.length; i++){ const on = t >= startOf(a, i, us.length); us[i].style.opacity = on ? 1 : 0; if (on) shown = i + 1; }
+  const after = t - startOf(a, us.length - 1, us.length);
+  const visible = t >= 0 && after < a.cursorStays && (after < 0 || Math.floor(after / a.blink) % 2 === 0);
+  cursor.style.opacity = visible ? 1 : 0;
+  if (visible && boxes.length){
+    const b = boxes[Math.max(0, shown - 1)];
+    cursor.style.left = (shown ? b.left - 5 : b.right + 2) + 'px'; cursor.style.top = (b.top + b.height * 0.1) + 'px'; cursor.style.height = (b.height * 0.8) + 'px';
+  }
+}
+function drawPop(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const p = clamp((t - startOf(a, i, us.length)) / a.dur);
+    const s = p < 0.7 ? a.from + (a.over - a.from) * outCubic(p / 0.7) : a.over + (1 - a.over) * ((p - 0.7) / 0.3);
+    us[i].style.opacity = clamp(p * 3);
+    us[i].style.transform = 'scale(' + s + ')';
+  }
+}
+/* unit: letter = אות אחרי אות, word = מילה אחרי מילה. dur: כמה זמן נכנסת יחידה אחת. gap: ההשהיה בין יחידות. cap: כל הכניסה לא ארוכה מזה. */
+const ANIMS = [
+  { id:'land', name:'נוחתות', full:'אות אחרי אות, מגדול לגודל רגיל ומשקוף לאטום', draw:drawLand,
+    numbers:{ unit:'letter', dur:0.3, gap:0.05, cap:0.9, from:1.8 } },
+  { id:'rise', name:'עולות', full:'אותיות עולות מלמטה, מטושטשות, ומתחדדות במקום', draw:drawRise,
+    numbers:{ unit:'letter', dur:0.42, gap:0.055, cap:0.8, distance:1.0, blur:8 } },
+  { id:'type', name:'הקלדה', full:'הקלדה אות אחרי אות, עם סמן', draw:drawType,
+    numbers:{ unit:'letter', dur:0, gap:0.06, cap:0.8, cursorStays:0.5, blink:0.25 } },
+  { id:'pop', name:'קופצות', full:'מילה אחרי מילה, קופצת קצת גדולה ומתיישבת', draw:drawPop,
+    numbers:{ unit:'word', dur:0.28, gap:0.14, cap:0.8, from:0.6, over:1.06 } }
+];
+const HOLD = 2.6;
+
+/* סגנון העריכה. "רק כותרת" מוסיף כותרת ולא נוגע בשאר. skill = סגנון שמותקן אצל Muse, עם סרטון הדוגמה שלו.
+   ref = סרטון דוגמה בכתובת: Muse מוריד אותו ועורך באותו סגנון. */
+const STYLES = [
+  { id:'none',     name:'רק כותרת' },
+  { id:'magazine', name:'מגזיני',      skill:'magazine-style' },
+  { id:'scrap',    name:'סקראפבוק',    ref:'https://raw.githubusercontent.com/danaisr/muse-space-test/main/scrapbook-reference.mp4' }
+];
+
+/* פריסת הכותרת: מילה שלמה קודם, ורק אז עוטפים אותיות. מילה באנגלית או מספר נכנסים כיחידה אחת,
+   יחד עם מה ששייך למספר: נקודה עשרונית, נקודתיים של שעה, לוכסן של תאריך, אחוז וסימן מטבע. */
+function layout(el, text, a){
+  el.textContent = '';
+  const view = { words:[], letters:[], boxes:[], cursor:null };
+  const parts = text.trim().split(/\s+/).filter(Boolean);
+  parts.forEach((word, wi) => {
+    const w = document.createElement('span'); w.className = 'w';
+    (word.match(/[$€₪]?[A-Za-z0-9]+(?:[.,:\/][A-Za-z0-9]+)*%?|[^A-Za-z0-9]/g) || []).forEach((r) => {
+      const l = document.createElement(/[A-Za-z0-9]/.test(r) ? 'bdi' : 'span'); l.className = 'l'; l.textContent = r;
+      w.appendChild(l); view.letters.push(l);
+    });
+    el.appendChild(w); view.words.push(w);
+    if (wi < parts.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  const c = document.createElement('span'); c.className = 'cur'; el.appendChild(c); view.cursor = c;
+  (a.numbers.unit === 'word' ? view.words : view.letters).forEach((u) => { u.style.opacity = 0; });
+  const base = el.getBoundingClientRect();
+  view.boxes = view.letters.map((l) => { const r = l.getBoundingClientRect(); return { left:r.left - base.left, right:r.right - base.left, top:r.top - base.top, height:r.height }; });
+  return view;
+}
+
+/* ---------- ההודעות למשתמש. משתמשים רק באלה, בלי לנסח חדשות. ---------- */
+const MSG = {
+  uploading:  'מעלה את הקובץ...',
+  noUpload:   'אי אפשר להעלות קובץ כאן. שולחים את הסרטון ל-Muse בצ\'אט.',
+  sending:    'שולח לעריכה...',
+  working:    'העריכה התחילה. זה לוקח כמה דקות.',
+  done:       'הסרטון מוכן. הוא נשלח גם בצ\'אט.',
+  doneInChat: 'הסרטון מוכן. הוא נשלח בצ\'אט.',
+  failed:     'העריכה לא התחילה. שולחים את הסרטון ל-Muse בצ\'אט.'
+};
+
+/* ---------- המסך ---------- */
+const $ = (id) => document.getElementById(id);
+const state = { text:'בלי תוכנת עריכה', anim:'land', style:'none' };
+const run = { file:null, ref:null, job:null, phase:'empty' };      /* empty, ready, busy, done */
+const cur = () => ANIMS.find((a) => a.id === state.anim) || ANIMS[0];
+const play = { view:null, anim:null, t0:0 };
+
+function say(text){ $('status').textContent = text || ''; }
+function paintTitle(){
+  $('stageTitle').style.fontSize = ($('stage').clientWidth * 0.118) + 'px';
+  if (run.phase === 'done'){ $('stageTitle').textContent = ''; play.view = null; return; }
+  play.anim = cur(); play.view = layout($('stageTitle'), state.text, play.anim); play.t0 = performance.now() + 200;
+}
+function paint(){
+  document.querySelectorAll('#opts .opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === state.anim ? 'true' : 'false'));
+  document.querySelectorAll('#styles .opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === state.style ? 'true' : 'false'));
+  $('go').disabled = run.phase === 'empty' || run.phase === 'busy';
+  $('go').textContent = run.phase === 'done' ? 'סרטון חדש' : 'ערוך';
+  paintTitle();
+}
+function tick(now){
+  if (play.view){
+    const a = play.anim, n = a.numbers, us = n.unit === 'word' ? play.view.words : play.view.letters;
+    if (us.length){
+      const len = startOf(n, us.length - 1, us.length) + n.dur + (n.cursorStays || 0);
+      let t = (now - play.t0) / 1000; if (t > 0) t = t % (len + HOLD);
+      a.draw(n, us, t, play.view.cursor, play.view.boxes);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* מציג בבמה תמונה או סרטון: את מה שהמשתמש העלה, או בסוף את הסרטון המוכן */
+function show(url, isVideo, withControls){
+  $('stage').querySelectorAll('img,video').forEach((m) => m.remove());
+  $('ask').hidden = !!url; $('stage').classList.toggle('has', !!url);
+  if (!url) return;
+  const m = document.createElement(isVideo ? 'video' : 'img'); m.src = url;
+  if (isVideo){ m.muted = !withControls; m.loop = !withControls; m.autoplay = true; m.playsInline = true; m.controls = !!withControls; }
+  $('stage').insertBefore(m, $('stageTitle'));
+}
+
+/* ---------- הבקשה שנשלחת לעריכה. הנוסח קבוע, והקוד שבה הוא אותו קוד שמצייר את התצוגה. ---------- */
+function briefText(){
+  const a = cur(), st = STYLES.find((x) => x.id === state.style) || STYLES[0];
+  return [
+    'בקשת עריכה מהמרחב "כותרת על סרטון".',
+    st.ref
+      ? 'מה לעשות: לערוך את הקובץ שהמשתמש העלה במרחב באותו סגנון של סרטון הדוגמה שבכתובת הזאת: ' + st.ref + ' . מורידים אותו וצופים בו פריים אחרי פריים. לוקחים ממנו את השפה (המסגרת, הנייר, הגזירים, הפונטים, התנועה), לא את התוכן: התוכן בא מהסרטון של המשתמש. אם אי אפשר להוריד את סרטון הדוגמה או לצפות בו מתוך המשימה הזאת, לא מנחשים: כותבים את זה בשיחה הראשית. בנוסף מוסיפים את הכותרת שכאן.'
+      : st.skill
+      ? 'מה לעשות: לערוך את הקובץ שהמשתמש העלה במרחב בסגנון "' + st.name + '": לפי הסקיל ' + st.skill + ' שמותקן אצלך, כולל סרטון הדוגמה שלו וכללי video-basics. אם הסקיל או סרטון הדוגמה לא זמינים למשימה הזאת, לא מנחשים: כותבים את זה בשיחה הראשית. בנוסף מוסיפים את הכותרת שכאן.'
+      : 'מה לעשות: להוסיף לקובץ שהמשתמש העלה במרחב כותרת גדולה, לפי הפרטים כאן, בלי לשנות שום דבר אחר. אם זו תמונה, להכין ממנה סרטון של 4 שניות.',
+    'את הסרטון המוכן מחזירים למרחב, וגם שולחים בשיחה הראשית.',
+    'הכותרת: "' + state.text.trim() + '"',
+    'איפה: למעלה, מעל הראש. לא על הפנים, ולא ב-250 הפיקסלים העליונים של הפריים.',
+    'פונט וצבעים: של המשתמש. אם אין, טקסט שחור עם קו מתאר לבן.',
+    '',
+    'הכניסה של הכותרת: ' + a.full + '.',
+    'לבנות אותה בדיוק לפי המספרים והקוד שכאן, לא אנימציה אחרת. כשהכניסה נגמרת הכותרת עומדת במקום.',
+    'המספרים (שניות): ' + JSON.stringify(a.numbers),
+    'הקוד (JavaScript). הוא מצייר את המצב ברגע t, בשניות מתחילת הכניסה. us הם האלמנטים של האותיות, או של המילים כש-unit הוא word, לפי סדר הקריאה:',
+    clamp.toString(), outCubic.toString(), startOf.toString(), a.draw.toString(),
+    '',
+    'עברית: מרנדרים ב-HTML עם dir="rtl". מסדרים קודם את המילה השלמה, ורק אז עוטפים כל אות ב-span עם display:inline-block. מילה באנגלית או מספר נכנסים כיחידה אחת, יחד עם נקודה עשרונית, שעה, תאריך, אחוז וסימן מטבע.'
+  ].join('\n');
+}
+
+/* ---------- המהלך: העלאה, שליחה, המתנה לתוצאה ---------- */
+async function onFile(f){
+  if (!f) return;
+  run.file = f; run.ref = null; run.job = null; run.phase = 'ready';
+  show(URL.createObjectURL(f), f.type.indexOf('video') === 0, false); say(''); paint();
+}
+async function go(){
+  if (run.phase === 'done'){ run.file = null; run.phase = 'empty'; show(null); say(''); paint(); return; }
+  if (run.phase !== 'ready') return;
+  run.phase = 'busy'; paint();
+  try {
+    say(MSG.uploading); run.ref = await MUSE.upload(run.file);
+  } catch (e) { run.phase = 'ready'; say(MSG.noUpload); paint(); return; }
+  try {
+    say(MSG.sending); run.job = await MUSE.send(briefText(), run.ref);
+  } catch (e) { run.phase = 'ready'; say(MSG.failed); paint(); return; }
+  say(MSG.working); MUSE.save(state);
+  wait();
+}
+async function wait(){
+  let r;
+  try { r = await MUSE.check(run.job); } catch (e) { r = { state:'working' }; }
+  if (r.state === 'done'){
+    run.phase = 'done';
+    if (r.url){ show(r.url, true, true); say(MSG.done); } else { say(MSG.doneInChat); }
+    paint(); return;
+  }
+  if (r.state === 'failed'){ run.phase = 'ready'; say(MSG.failed); paint(); return; }
+  setTimeout(wait, 5000);
+}
+
+function build(){
+  const s = MUSE.load(); if (s && s.text && s.anim){ state.text = s.text; state.anim = s.anim; state.style = s.style || 'none'; }
+  $('text').value = state.text;
+  ANIMS.forEach((a) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt'; o.dataset.id = a.id;
+    o.setAttribute('role', 'radio'); o.setAttribute('aria-label', a.full); o.textContent = a.name;
+    o.addEventListener('click', () => { state.anim = a.id; MUSE.save(state); paint(); });
+    $('opts').appendChild(o);
+  });
+  STYLES.forEach((x) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt'; o.dataset.id = x.id;
+    o.setAttribute('role', 'radio'); o.textContent = x.name;
+    o.addEventListener('click', () => { state.style = x.id; MUSE.save(state); paint(); });
+    $('styles').appendChild(o);
+  });
+  $('stage').addEventListener('click', () => { if (run.phase !== 'busy' && run.phase !== 'done') $('file').click(); });
+  $('file').addEventListener('change', (e) => { onFile(e.target.files[0]); e.target.value = ''; });
+  $('text').addEventListener('input', (e) => { state.text = e.target.value || ' '; MUSE.save(state); paintTitle(); });
+  $('go').addEventListener('click', go);
+  window.addEventListener('resize', paintTitle);
+  const start = () => { paint(); requestAnimationFrame(tick); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+}
+
+/* ---------- החיבור ל-Muse: רק חמש הפונקציות האלה מתחלפות. כל השאר נשאר כמו שהוא. ---------- */
+const KEY = 'title-on-video-v1';
+const MUSE = {
+  /* load: מחזיר את מה שנשמר ({text, anim, style}) או null. במרחב: מהשמירה של המרחב. */
+  load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  /* save: שומר את הכותרת, הכניסה והסגנון שנבחרו. */
+  save(s){ try { localStorage.setItem(KEY, JSON.stringify({ text:s.text, anim:s.anim, style:s.style })); } catch (e) {} },
+  /* upload: מקבל את הקובץ שהמשתמש בחר (תמונה או סרטון), ושם אותו במקום שמשימת העריכה יכולה לקרוא.
+     מחזיר מזהה של הקובץ. אם במרחב אי אפשר לקבל קובץ מהמשתמש: זורק שגיאה, והמסך יציג MSG.noUpload. */
+  async upload(file){ return { name:file.name, type:file.type, local:URL.createObjectURL(file) }; },
+  /* send: מפעיל אצל Muse משימת עריכה עם הבקשה ועם הקובץ, ומחזיר מזהה של המשימה.
+     מחזיר רק אחרי שהמשימה באמת התחילה. אם לא התחילה: זורק שגיאה, והמסך יציג MSG.failed.
+     כל שליחה נרשמת במרחב (מתי, ומה נשלח). כשהמשימה מתחילה, Muse כותב בשיחה הראשית שורה אחת שהיא התחילה. */
+  async send(brief, fileRef){ MUSE._demo = { at:Date.now(), ref:fileRef }; return 'demo'; },
+  /* check: מה מצב המשימה. מחזיר {state:'working'}, או {state:'failed'}, או {state:'done', url:'...'}
+     כש-url הוא כתובת של הסרטון המוכן שהמסך יכול לנגן. אם אי אפשר להחזיר את הסרטון למסך: {state:'done'} בלי url,
+     והמסך יכתוב שהסרטון נשלח בצ'אט. כאן, מחוץ ל-Muse, אחרי 4 שניות מוחזר הקובץ המקורי, רק כדי לראות את המהלך. */
+  async check(job){ const d = MUSE._demo; if (Date.now() - d.at < 4000) return { state:'working' }; return { state:'done', url: d.ref.type.indexOf('video') === 0 ? d.ref.local : '' }; }
+};
+build();
+</script>
+</body>
+</html>
