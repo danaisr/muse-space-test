@@ -189,9 +189,12 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'
 function briefText(){
   const a = byId(state.anim), n = ANIMS.indexOf(a) + 1;
   const numbers = {}; Object.keys(a).forEach((k) => { if (k !== 'name' && k !== 'full') numbers[k] = a[k]; });
-  return 'כותרת גדולה למעלה: "' + state.text.trim() + '"\n' +
+  return 'בקשת עריכה מהמרחב "כותרת מונפשת".\n' +
+         'מה לעשות: להוסיף לסרטון האחרון ששלחתי כותרת גדולה, לפי הפרטים כאן, ולשלוח לי את הסרטון בשיחה הראשית. אם לא ברור על איזה סרטון, לשאול אותי בשיחה הראשית לפני שמתחילים.\n' +
+         'כותרת גדולה למעלה: "' + state.text.trim() + '"\n' +
          'כניסה: ' + n + ', ' + a.full + '\n' +
-         'המספרים של הכניסה: ' + JSON.stringify(numbers);
+         'המספרים של הכניסה: ' + JSON.stringify(numbers) + '\n' +
+         'כשהבקשה מתקבלת, לכתוב בשיחה הראשית שורה אחת שהיא התקבלה.';
 }
 function paint(){
   const a = byId(state.anim), n = ANIMS.indexOf(a) + 1;
@@ -234,8 +237,12 @@ const MUSE = {
   load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
   /* save: שומר את הבחירה, כדי שתחכה בביקור הבא. */
   save(s){ try { localStorage.setItem(KEY, JSON.stringify({ text:s.text, anim:s.anim })); } catch (e) {} },
-  /* send: שולח את הסיכום ל-Muse ומפעיל עריכה. כאן, מחוץ ל-Muse, רק מראה שהיה נשלח. */
-  /* במרחב: אחרי שליחה שהצליחה toast(SENT), ואחרי שליחה שנכשלה toast(FAILED). */
+  /* send: מפעיל אצל Muse משימת עריכה עם הסיכום. שלושה דברים חובה:
+     (1) כשהבקשה מתקבלת, Muse כותב בשיחה הראשית שורה אחת שהיא התקבלה. בלי זה המשתמש לא יודע שמשהו קרה.
+     (2) SENT מוצג רק אחרי שהמשימה באמת התחילה. אם לא התחילה: FAILED.
+     (3) כל שליחה נרשמת במרחב (מתי, ומה נשלח), כדי שאפשר יהיה לבדוק אחר כך.
+     בסוף הבנייה לוחצים על הכפתור פעם אחת יחד עם המשתמש, ומוודאים שהסיכום הגיע לשיחה הראשית.
+     כאן, מחוץ ל-Muse, הכפתור רק מודיע שהשליחה לא הצליחה. */
   send(brief){ toast(FAILED); }
 };
 build();
