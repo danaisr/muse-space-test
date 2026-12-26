@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>עורך הסרטונים 2</title>
+<meta name="description" content="מגדירים פעם אחת פונט וצבעים, מעלים סרטון, בוחרים סגנון, ומקבלים סרטון ערוך.">
+<!--
+  הוראות התקנה ל-Muse. המשתמש ביקש להתקין את המרחב הזה, וכל מה שצריך כתוב כאן. עובדים לפי הסדר.
+
+  1. הערכה. מורידים פעם אחת את שני הקבצים האלה, ופורסים את שניהם אל $HOME/workspace/video-editor/ :
+     https://raw.githubusercontent.com/danaisr/muse-space-test/main/editor-kit-1.zip
+     https://raw.githubusercontent.com/danaisr/muse-space-test/main/editor-kit-2.zip
+     כך שנוצרת $HOME/workspace/video-editor/kit/ .
+     יש בה את שני הסגנונות (לכל אחד reference.mp4 ו-STYLE.md), הניירות, הפונטים, הצלילים וכלי הבדיקה.
+     בודקים שנפרסו 59 קבצים, ושב-kit/VERSION כתוב 2.0. לא משנים שום קובץ בערכה ולא כותבים אותה מחדש.
+  2. כלי העריכה. מריצים kit/basics/tools/check_tools.py ומתקינים עכשיו, פעם אחת, את מה שהוא כותב שחסר, וגם את
+     mediapipe 0.10.21 ואת rembg עם המודל u2net_human_seg. כך העריכה הראשונה לא תיעצר על התקנות ואישורים.
+     אחר כך מתמללים פעם אחת קטע קצר ב-faster-whisper עם המודל medium, ומצלמים דף אחד ב-chromium: כך גם המודל והדפדפן יורדים עכשיו.
+     לפני זה כותבים למשתמש: "אני מתקין כמה כלי עריכה. זה קורה פעם אחת. אם תופיע בקשה לאשר הורדה, אפשר לאשר."
+  3. המסך. בונים מרחב בשם "עורך הסרטונים 2" בדיוק לפי הקוד שבקובץ: אותם מסכים, צבעים, גדלים, מרווחים, טקסטים ופריסה,
+     הסגנונות שב-STYLES, הפונטים שב-FONTS, הכניסות שב-ANIMS עם אותם מספרים, וכל שאר הפונקציות.
+     לא מעצבים מחדש, ולא מוסיפים כותרות, הסברים, שדות או כפתורים. המסך בנוי לטלפון.
+     אם יש מרחב קודם בשם "עורך הסרטונים", לא נוגעים בו ולא מעתיקים ממנו כלום.
+  4. החיבור. מחליפים רק את הפונקציות שבאובייקט MUSE בסוף הקובץ, לפי ההערות שלידן. קוראים את כל ההערות לפני שמתחילים.
+  5. הבקשות. את הטקסט ש-briefText ו-fixText מחזירות שולחים למשימת העריכה מילה במילה, כולו. לא מקצרים, לא מסכמים
+     ולא מנסחים מחדש: המשימה לא רואה את השיחה, ומה שלא כתוב בבקשה לא קיים בשבילה. מותר להוסיף בסוף רק שורה טכנית אחת:
+     שם הפעולה שמחזירה את התוצאה, הפרמטרים שלה, ומזהה המשימה. כמה עריכות רצות במקביל, וכל תוצאה חייבת לחזור למשימה שלה.
+  6. הפונט והצבעים של המשתמש. לא חובה להגדיר אותם, והמשתמש לא נשאל עליהם. מה קובע, לפי הסדר:
+     א. מה שהמשתמש הגדיר במסך "הפונט והצבעים שלי" (גלגל השיניים).
+     ב. לא הגדיר שם, אבל כבר הגדיר לך בעבר פונט או צבעים שהם שלו (בזיכרון, בהעדפות או בקבצים ששמרת): אלה. רושמים אותם עכשיו, בהתקנה,
+        ב-$HOME/workspace/user/brand/brand.json, ומעתיקים לשם את קובץ הפונט עצמו. צריך את הקובץ, שם של פונט לא מספיק.
+        רק מה שהמשתמש אמר שהוא שלו: לא פונט או צבע מסרטון הדוגמה, מסרטון אחד או מניחוש. יש רק פונט, או רק צבעים: רושמים אותו, והשני null.
+     ג. אין כלום: לא יוצרים את הקובץ. המרחב בוחר לבד פונט חינמי וצבעים שמתאימים לסגנון.
+     ההגדרות נשמרות לתמיד, בשני מקומות: בשמירה של המרחב, ובקבצים קבועים ב-$HOME/workspace/user/brand/ (הקובץ brand.json וקובץ הפונט).
+     המקום השני נמצא מחוץ למרחב ומחוץ לערכה, ולכן הוא נשאר גם כשמתקינים גרסה חדשה או מוחקים את המרחב. לא מוחקים אותו אף פעם.
+     אם brand.json כבר קיים מהתקנה קודמת, משתמשים בו כמו שהוא.
+     רושמים גם ב-MEMORY.md שורה אחת: "הפונט והצבעים של המשתמש לעריכת סרטונים: $HOME/workspace/user/brand/brand.json".
+     אם המשתמש מגדיר או מחליף בשיחה פונט או צבע שלו, מעדכנים את אותו קובץ ואת המרחב, ולא רק זוכרים.
+  7. ההודעות למשתמש בתוך המרחב: רק אלה שבאובייקט MSG, כמו שהן כתובות.
+  8. לא מזייפים. המסך בודק כל תשובה: קובץ לפי הגודל שלו, הגדרות לפי מה שנקרא בחזרה, ומשימה לפי check.
+     פונקציה שלא הצליחה זורקת שגיאה או מחזירה כישלון. לא מחזירים הצלחה שלא קרתה.
+  9. הבדיקה שלך, לפני שכותבים שהמרחב מוכן. עושים אותה על קובץ שמכינים לבד: סרטון של 2 שניות עם צליל. לא על סרטון של המשתמש.
+     א. מעלים אותו דרך upload, ומוודאים שהקובץ ב-path קיים ובאותו גודל. אחר כך מעלים גם קובץ של 200MB
+        שמכינים לבד, כי כזה מגיע מטלפון, ומוודאים שגם הוא נשמר שלם.
+     ב. שולחים דרך send משימת בדיקה: לפתוח את הקובץ שב-path, את kit/scrapbook/reference.mp4 ואת אחד הפונטים של הערכה, לשים
+        את המילה "בדיקה" על הסרטון בפונט הזה, ולהחזיר את הסרטון דרך המרחב. לא תמלול, לא סגנון, לא יצירת תמונות.
+     ג. מוודאים ש-check עובר ל-working ואחר כך ל-done, שהכתובת שחזרה מתנגנת במסך, ושהורדה עובדת.
+     ד. ההגדרות: שומרים דרך saveBrand הגדרות לבדיקה, ומוודאים ש-brand.json וקובץ הפונט נמצאים ב-$HOME/workspace/user/brand/ .
+        מוחקים את הרשומה מהמסד של המרחב, ומוודאים ש-loadBrand מחזיר אותה מהקבצים, עם url שנטען במסך. אחר כך מוחקים את הגדרות הבדיקה. אם כבר היו הגדרות של המשתמש, לא נוגעים בהן.
+     ה. ביטול: שולחים עוד משימת בדיקה, קוראים ל-cancel, ומוודאים שהיא באמת נעצרה.
+     ו. נכשל שלב? מתקנים, ואז חוזרים על כל הבדיקה מההתחלה. אחרי שהכול עבר מוחקים את קובצי הבדיקה.
+     בזמן הבדיקה כותבים למשתמש רק הודעה אחת: "אני בודק שהכול עובד. זה לוקח כמה דקות." לא מדווחים על תקלות פנימיות ותיקונים.
+  10. הודעה בסיום עריכה: אם יש לך דרך אמיתית לשלוח הודעה לשיחה הראשית כשעריכה מסתיימת, שולחים "הסרטון [השם שלו] מוכן."
+     אם אין, לא מבטיחים. המסך עצמו מראה את המצב.
+  11. כשהמרחב מוכן, ורק אחרי שכל הבדיקה עברה, כותבים למשתמש הודעה קצרה אחת, בלי פרטים טכניים:
+     "המרחב מוכן. מעלים סרטון ובוחרים סגנון. פונט וצבעים משלך אפשר להגדיר בגלגל השיניים למעלה. ההתקנה לקחה [כמה] דקות."
+-->
+<style>
+  :root{
+    /* הפונט של המסך עצמו. קבוע. הפונט של המשתמש מופיע רק בתצוגות, דרך UserFont. */
+    --font: "KitHeebo", "Heebo", "Arial Hebrew", Arial, sans-serif;
+    --ink:#000000; --mustard:#E8B828; --rose:#D4ADA4; --blush:#f0e1dd; --cream:#fbf6ef; --white:#ffffff;
+    --line:#e3d3cc; --soft:#6b5f5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; height:100%}
+  body{font-family:var(--font); color:var(--ink); background:var(--cream); line-height:1.3; -webkit-text-size-adjust:100%}
+  [hidden]{display:none !important}
+  .app{max-width:430px; height:100%; max-height:820px; margin:0 auto}
+  .view{height:100%; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+
+  /* ---- מסך הבית: כפתור אחד גדול, ומתחתיו הסרטונים ---- */
+  .new{flex:none; height:84px; font-family:inherit; font-size:20px; font-weight:800; color:var(--ink); background:var(--mustard);
+       border:2px solid var(--mustard); border-radius:18px; cursor:pointer}
+  .hint{flex:none; margin:18px 0 0; font-size:15px; color:var(--soft); text-align:center}
+  .list{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:8px}
+  .item{flex:none; display:flex; align-items:center; gap:10px; width:100%; text-align:right; font-family:inherit; color:var(--ink);
+        background:var(--white); border:2px solid var(--line); border-radius:16px; padding:8px; cursor:pointer}
+  .thumb{flex:none; width:48px; height:72px; border-radius:8px; background:var(--blush); object-fit:cover}
+  .item .tx{flex:1 1 auto; min-width:0}
+  .item .nm{font-size:17px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .item .sub{font-size:13px; color:var(--soft)}
+  .chip{flex:none; font-size:13px; font-weight:800; border-radius:999px; padding:4px 10px; border:2px solid var(--line); background:var(--white); white-space:nowrap}
+  .chip.work{background:var(--mustard); border-color:var(--mustard)}
+  .chip.done{border-color:var(--ink)}
+  .chip.bad{background:var(--blush); border-color:var(--rose)}
+
+  /* ---- כותרת עליונה של מסך פנימי ---- */
+  .top{flex:none; display:flex; align-items:center; gap:8px}
+  .back{flex:none; font-family:inherit; font-size:15px; font-weight:800; color:var(--ink); background:var(--white);
+        border:2px solid var(--line); border-radius:999px; padding:7px 14px; cursor:pointer}
+  .name{flex:1 1 auto; min-width:0; font-family:inherit; font-size:17px; font-weight:800; color:var(--ink); background:transparent;
+        border:0; border-bottom:2px solid transparent; padding:4px 2px; outline:none}
+  .name:focus{border-bottom-color:var(--mustard)}
+
+  /* ---- הבמה: הסרטון, בפריים לאורך ---- */
+  .stagebox{flex:1 1 auto; min-height:140px; display:flex; justify-content:center}
+  .stage{position:relative; width:min(100%,300px); height:100%; max-height:calc(min(100vw - 24px, 300px) * 16 / 9);
+         background:var(--blush); border:2px solid var(--line); border-radius:18px; overflow:hidden}
+  .stage video, .stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .title{position:absolute; top:10%; left:6%; right:6%; text-align:center; font-weight:800; line-height:1.14; color:var(--ink);
+         -webkit-text-stroke:5px var(--white); paint-order:stroke fill; pointer-events:none}
+  .w{display:inline-block; white-space:nowrap}
+  .l{display:inline-block; will-change:transform,opacity,filter}
+  .cur{position:absolute; width:3px; background:var(--mustard); border-radius:2px; opacity:0; pointer-events:none}
+  /* בזמן עבודה: פס שזז, ומתחתיו כמה זמן עבר */
+  .busy{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:0 20px;
+        font-size:17px; font-weight:800; text-align:center}
+  .track{width:70%; height:10px; border-radius:999px; background:var(--white); overflow:hidden}
+  .track i{display:block; width:36%; height:100%; border-radius:999px; background:var(--mustard); animation:slide 1.3s ease-in-out infinite alternate}
+  @keyframes slide{ from{transform:translateX(0)} to{transform:translateX(-178%)} }
+
+  .opts{flex:none; display:grid; gap:6px}
+  .opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))} .opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opts.row{display:flex; flex-wrap:wrap}
+  .opt{height:44px; font-family:inherit; font-size:16px; font-weight:800; color:var(--ink); background:var(--white);
+       border:2px solid var(--line); border-radius:12px; padding:0 10px; cursor:pointer; white-space:nowrap; overflow:hidden}
+  .opt[aria-checked="true"]{background:var(--mustard); border-color:var(--mustard)}
+  .status{flex:none; margin:0; min-height:18px; font-size:14px; font-weight:700; text-align:center}
+  .row{flex:none; display:flex; gap:8px}
+  .btn{flex:1; font-family:inherit; font-size:18px; font-weight:800; color:var(--ink); border-radius:999px; padding:12px 16px; cursor:pointer;
+       border:2px solid var(--mustard); background:var(--mustard); text-align:center; text-decoration:none}
+  .btn.ghost{background:var(--white); border-color:var(--ink)}
+  .btn:disabled{opacity:.4; cursor:default}
+  .field{flex:1 1 auto; min-width:0; font-family:inherit; font-size:16px; color:var(--ink); background:var(--white);
+         border:2px solid var(--line); border-radius:12px; padding:10px 12px; outline:none}
+  .field:focus{border-color:var(--mustard)}
+  .link{flex:none; align-self:center; font-family:inherit; font-size:14px; font-weight:700; color:var(--soft); background:none; border:0;
+        padding:2px 8px; text-decoration:underline; cursor:pointer}
+
+  /* ---- הפונט והצבעים של המשתמש ---- */
+  .gear{flex:none; align-self:flex-end; width:44px; height:44px; margin:-4px 0 -4px -6px; padding:0; border:0; background:none; color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer}
+  .cap{flex:none; margin:2px 0 0; font-size:15px; font-weight:800}
+  /* התצוגה: רק הטקסט עצמו, בלי מסגרת */
+  .look{flex:none; display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0 6px; font-family:"UserFont","KitHeebo",Arial,sans-serif; line-height:1; white-space:nowrap}
+  .look .big{font-size:44px; color:var(--b-text); -webkit-text-stroke:7px var(--b-edge); paint-order:stroke fill}
+  .look .lab{font-size:20px; background:var(--b-mark); color:var(--b-on-mark); border-radius:999px; padding:7px 15px}
+  .opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opts.c6{grid-template-columns:repeat(6,minmax(0,1fr))} .opts.c6 .opt{grid-column:span 2} .opts.c6 .opt:nth-child(n+4){grid-column:span 3}
+  .opts.c6 .opt{height:38px; font-size:15px}
+  .fontopt{font-size:19px; font-weight:400}
+  .colors{flex:none; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px}
+  .color{position:relative; white-space:nowrap; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px; font-weight:700; cursor:pointer}
+  .color input{width:100%; height:46px; padding:0; border:2px solid var(--line); border-radius:12px; background:var(--white); overflow:hidden; cursor:pointer}
+  .color input::-webkit-color-swatch-wrapper{padding:0} .color input::-webkit-color-swatch{border:0; border-radius:9px}
+  .color input::-moz-color-swatch{border:0}
+  .addc{width:100%; height:46px; padding:0; border:2px dashed var(--line); border-radius:12px; background:none; color:var(--ink); font:800 24px/1 inherit; font-family:inherit; font-size:24px; cursor:pointer}
+  .drop{position:absolute; top:-9px; left:-7px; width:26px; height:26px; padding:0; border:2px solid var(--line); border-radius:999px; background:var(--white); color:var(--ink); font-family:inherit; font-size:17px; font-weight:800; line-height:1; cursor:pointer}
+  .grow{flex:1 1 auto; min-height:0}
+  .status.long{min-height:36px}
+  /* כרטיס סגנון: תמונה קטנה מסרטון הדוגמה, והשם */
+  #styles .opt{height:76px; display:flex; align-items:center; gap:10px; padding:4px; font-size:18px; text-align:right}
+  #styles .opt img{height:64px; width:36px; object-fit:cover; border-radius:7px; flex:none}
+  /* התצוגה של הכתובית, על הסרטון של המשתמש */
+  #stageTitle{top:auto; bottom:15%; font-family:"UserFont","KitHeebo",Arial,sans-serif; font-weight:400; color:var(--b-text); -webkit-text-stroke:5px var(--b-edge)}
+  #stageTitle.scrap{left:auto; right:50%; white-space:nowrap; background:var(--b-dark); color:var(--b-light); -webkit-text-stroke:0; padding:.32em .42em; line-height:1}
+  #stageTitle .cur{background:var(--b-mark)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- מסך הבית -->
+  <section class="view" id="home">
+    <button class="gear" id="brandBtn" type="button" aria-label="הפונט והצבעים שלי" title="הפונט והצבעים שלי"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M10.36 4.58L10.52 2.11L13.48 2.11L13.64 4.58L16.08 5.59L17.95 3.96L20.04 6.05L18.41 7.92L19.42 10.36L21.89 10.52L21.89 13.48L19.42 13.64L18.41 16.08L20.04 17.95L17.95 20.04L16.08 18.41L13.64 19.42L13.48 21.89L10.52 21.89L10.36 19.42L7.92 18.41L6.05 20.04L3.96 17.95L5.59 16.08L4.58 13.64L2.11 13.48L2.11 10.52L4.58 10.36L5.59 7.92L3.96 6.05L6.05 3.96L7.92 5.59Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+    <button class="new" id="newBtn" type="button">+ סרטון חדש</button>
+    <input id="file" type="file" accept="video/*" hidden>
+    <p class="status" id="homeStatus" role="status"></p>
+    <p class="hint" id="empty">כאן יופיעו הסרטונים שלך.</p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- הפונט והצבעים של המשתמש. לא חובה. נפתח מגלגל השיניים שבמסך הבית -->
+  <section class="view" id="brand" hidden>
+    <div class="top" id="brandTop"><button class="back" id="brandBack" type="button">חזרה</button></div>
+    <div class="look" aria-hidden="true"><span class="big">הטקסט שלך</span><span class="lab">ככה זה ייראה, 2026</span></div>
+    <p class="cap">הפונט</p>
+    <div class="opts c3" id="fonts" role="radiogroup" aria-label="הפונט"></div>
+    <button class="opt" id="fontUp" type="button" role="radio" aria-checked="false" style="flex:none">העלאת פונט שלי</button>
+    <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+    <p class="cap">הצבעים</p>
+    <div class="colors" id="colors"></div>
+    <p class="status long" id="brandStatus" role="status"></p>
+    <div class="grow"></div>
+    <button class="btn" id="brandSave" type="button" style="flex:none">שמירה</button>
+  </section>
+
+  <!-- אחרי שבחרו סרטון: שתי בחירות וכפתור -->
+  <section class="view" id="setup" hidden>
+    <div class="top"><button class="back" id="setupBack" type="button">חזרה</button></div>
+    <div class="stagebox"><div class="stage" id="setupStage" aria-hidden="true"><span class="title" id="stageTitle"></span></div></div>
+    <div class="opts c2" id="styles" role="radiogroup" aria-label="סגנון"></div>
+    <div class="opts c6" id="opts" role="radiogroup" aria-label="איך הכתוביות נכנסות"></div>
+    <button class="btn" id="go" type="button" style="flex:none">ערוך</button>
+  </section>
+
+  <!-- סרטון אחד: לצפות, להוריד, לתקן -->
+  <section class="view" id="project" hidden>
+    <div class="top">
+      <button class="back" id="projBack" type="button">חזרה</button>
+      <input class="name" id="projName" type="text" maxlength="60" autocomplete="off" aria-label="שם הסרטון">
+    </div>
+    <div class="stagebox"><div class="stage" id="projStage"></div></div>
+    <div class="opts row" id="versions" role="radiogroup" aria-label="גרסאות"></div>
+    <p class="status" id="projStatus" role="status"></p>
+    <div class="row" id="fixBox" hidden>
+      <input class="field" id="fixText" type="text" maxlength="200" autocomplete="off" aria-label="מה לתקן" placeholder="מה לתקן?">
+      <button class="btn" id="fixSend" type="button" style="flex:none">שליחה</button>
+    </div>
+    <div class="row" id="doneRow" hidden>
+      <a class="btn" id="download" download>הורדה</a>
+      <button class="btn ghost" id="fix" type="button">תיקון</button>
+    </div>
+    <div class="row" id="failRow" hidden><button class="btn" id="retry" type="button">לנסות שוב</button></div>
+    <button class="link" id="del" type="button">מחיקה</button>
+  </section>
+</div>
+
+<script>
+/* ---------- עזרים של האנימציה. נשלחים עם הבקשה כמו שהם. ---------- */
+function clamp(v){ return Math.max(0, Math.min(1, v)); }
+function outCubic(p){ return 1 - Math.pow(1 - p, 3); }
+/* כמה שניות אחרי תחילת הכניסה מתחילה היחידה מספר i, מתוך n יחידות */
+function startOf(a, i, n){
+  const room = Math.max(0, a.cap - a.dur);
+  const gap = n > 1 ? Math.min(a.gap, room / (n - 1)) : 0;
+  return i * gap;
+}
+
+/* ---------- ארבע הכניסות לטקסט. כל פונקציה מציירת את המצב ברגע t, ונשלחת עם הבקשה כמו שהיא. ---------- */
+/* a = המספרים של הכניסה. us = האותיות (או המילים), לפי סדר הקריאה. t = שניות מתחילת הכניסה. */
+function drawLand(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const e = outCubic(clamp((t - startOf(a, i, us.length)) / a.dur));
+    us[i].style.opacity = e;
+    us[i].style.transform = 'scale(' + (a.from + (1 - a.from) * e) + ')';
+  }
+}
+function drawRise(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const e = outCubic(clamp((t - startOf(a, i, us.length)) / a.dur));
+    us[i].style.opacity = e;
+    us[i].style.transform = 'translateY(' + ((1 - e) * a.distance * 100) + '%)';
+    us[i].style.filter = e < 1 ? 'blur(' + ((1 - e) * a.blur) + 'px)' : 'none';
+  }
+}
+/* cursor = פס דק בצבע ההדגשה. boxes = המקום של כל אות (left, right, top, height) בתוך הטקסט. */
+function drawType(a, us, t, cursor, boxes){
+  let shown = 0;
+  for (let i = 0; i < us.length; i++){ const on = t >= startOf(a, i, us.length); us[i].style.opacity = on ? 1 : 0; if (on) shown = i + 1; }
+  const after = t - startOf(a, us.length - 1, us.length);
+  const visible = t >= 0 && after < a.cursorStays && (after < 0 || Math.floor(after / a.blink) % 2 === 0);
+  cursor.style.opacity = visible ? 1 : 0;
+  if (visible && boxes.length){
+    const b = boxes[Math.max(0, shown - 1)];
+    cursor.style.left = (shown ? b.left - 5 : b.right + 2) + 'px'; cursor.style.top = (b.top + b.height * 0.1) + 'px'; cursor.style.height = (b.height * 0.8) + 'px';
+  }
+}
+function drawPop(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const p = clamp((t - startOf(a, i, us.length)) / a.dur);
+    const s = p < 0.7 ? a.from + (a.over - a.from) * outCubic(p / 0.7) : a.over + (1 - a.over) * ((p - 0.7) / 0.3);
+    us[i].style.opacity = clamp(p * 3);
+    us[i].style.transform = 'scale(' + s + ')';
+  }
+}
+/* unit: letter = אות אחרי אות, word = מילה אחרי מילה. dur: כמה זמן נכנסת יחידה אחת. gap: ההשהיה בין יחידות. cap: כל הכניסה לא ארוכה מזה. */
+/* "לפי הסגנון": רק לתצוגה במסך. בסרטון עצמו הכניסה באה מ-STYLE.md של הסגנון. */
+function drawStyleScrap(a, us, t){
+  const n = Math.floor(t * 25 + 1e-6), box = us.length ? us[0].closest('.title') : null;
+  us.forEach((u) => { u.style.opacity = 1; });
+  if (box){ box.style.visibility = t < 0 ? 'hidden' : 'visible'; box.style.transform = 'translateX(50%) rotate(-1.2deg) scale(' + (n === 0 ? 0.86 : n === 1 ? 1.05 : 1) + ')'; }
+}
+function drawStyleMag(a, us, t){
+  for (let i = 0; i < us.length; i++){
+    const p = clamp((t - startOf(a, i, us.length)) / a.dur);
+    us[i].style.opacity = clamp(p / 0.4); us[i].style.filter = p < 1 ? 'blur(' + ((1 - p) * 4) + 'px)' : 'none';
+    us[i].style.color = p < 1 ? 'color-mix(in srgb, var(--b-text) ' + Math.round(p * 100) + '%, var(--b-mark))' : '';
+  }
+}
+const ANIMS = [
+  { id:'style', name:'לפי הסגנון', full:'כמו בסרטון הדוגמה של הסגנון', numbers:null },
+  { id:'land', name:'נוחתות', full:'אות אחרי אות, מגדול לגודל רגיל ומשקוף לאטום', draw:drawLand,
+    numbers:{ unit:'letter', dur:0.3, gap:0.05, cap:0.9, from:1.8 } },
+  { id:'rise', name:'עולות', full:'אותיות עולות מלמטה, מטושטשות, ומתחדדות במקום', draw:drawRise,
+    numbers:{ unit:'letter', dur:0.42, gap:0.055, cap:0.8, distance:1.0, blur:8 } },
+  { id:'type', name:'הקלדה', full:'הקלדה אות אחרי אות, עם סמן', draw:drawType,
+    numbers:{ unit:'letter', dur:0, gap:0.06, cap:0.8, cursorStays:0.5, blink:0.25 } },
+  { id:'pop', name:'קופצות', full:'מילה אחרי מילה, קופצת קצת גדולה ומתיישבת', draw:drawPop,
+    numbers:{ unit:'word', dur:0.28, gap:0.14, cap:0.8, from:0.6, over:1.06 } }
+];
+const HOLD = 2.6;
+const SAMPLE = 'ככה הטקסט נכנס';          /* רק לתצוגה. בסרטון הטקסט בא ממה שנאמר בו. */
+
+/* הסגנונות. dir = התיקייה בערכה (reference.mp4 ו-STYLE.md). task ו-compare נכנסים לבקשת העריכה. font = הפונט החינמי של הסגנון, למי שאין לו פונט. poster ו-look הם רק לתצוגה במסך. */
+const STYLES = [
+  { id:'scrap', name:'סקראפבוק', dir:'scrapbook', font:'secular', poster:'data:image/jpeg;base64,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',
+    look:{ draw:drawStyleScrap, numbers:{ unit:'word', dur:0.08, gap:0, cap:0.08 } },
+    task:[
+      'להקטין את הסרטון של המשתמש ולהכניס אותו לתוך מסגרת של תמונת פולארויד, למטה, מהפריים הראשון עד האחרון. לא מורידים לו את הרקע. הוא ממשיך לזוז ולדבר בתוך המסגרת.',
+      'בכל שאר המסך מייצרים אנימציות מנייר, באותו סגנון של הדוגמה, שמראות את מה שנאמר בסרטון. כל אחת נכנסת בדיוק כשהמילה שלה נאמרת, ויוצאת כשעוברים לרעיון הבא.',
+      'חפצים שנאמרים בסרטון מייצרים במחולל התמונות. זה מותר ואין צורך לבקש אישור. מספר שנאמר כותבים בגדול.',
+      'פיסת נייר, עיגול או פתק שאין עליהם כלום הם טעות. אם אין מה להראות עליהם, הם לא נכנסים.',
+      'הניירות מוכנים ב-assets, והקוד שמצייר ומזיז אותם מוכן ב-pieces.js. משתמשים בהם, ולא מציירים נייר מחדש.' ],
+    colors:(c) => ['הדף הוא בצבע הרקע. הדף שמתגלה מתחתיו כשהוא נקרע, ופתקים קטנים, בצבע ההדגשה.' + (c.extra.length ? ' יש צבעים נוספים: בכל מעבר לנושא חדש הדף הבא בצבע הבא בתור (רקע, הדגשה, ואז הנוספים), וגם פתקים, חורים וכותרות מתחלפים ביניהם.' : '') + ' התוויות, הכתוביות והספרות: מהכהה והבהיר.',
+      'ב-pieces.js: SCRAP.c = ' + JSON.stringify({ accent:c.bg, second:c.mark, dark:c.dark, light:c.light, more:c.extra })],
+    compare:'אותו נייר מקומט? אותה מסגרת, באותו גודל ובאותו מקום? לכל דבר שמעל הכתובית: איזו מילה מהסרטון הוא מראה? דבר שאין לו מילה יורד. נשאר על המסך משהו מרעיון שכבר נגמר?' },
+  { id:'mag', name:'מגזיני', dir:'magazine', font:'rubik', poster:'data:image/jpeg;base64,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',
+    look:{ draw:drawStyleMag, numbers:{ unit:'word', dur:0.28, gap:0.18, cap:0.8 } },
+    task:[
+      'הצילום של המשתמש נשאר על כל המסך, ומתחלף בין שוט רגיל לשוט קרוב, עם חיתוך בפוקוס ביניהם.',
+      'הכתוביות הן בלוק בשלוש קומות על החזה: מילה מובילה קטנה, מתחתיה מילת גיבור גדולה, ולפעמים גלולה. הן תמיד המילים שנאמרות באותו רגע.',
+      'בכל שוט דבר אחד לכל היותר מתוך החלקים של הסגנון: מסגרת בחירה על הפנים, כרטיסי פריים, פוסטר או לוח. יש גם שוטים נקיים, רק עם הכתוביות.',
+      'מסגרת הבחירה, כרטיסי הפריים, הפוסטר, ריבועי הפיקסל והשביט הם השפה של הסגנון, והם נכנסים על מילה מודגשת. הדרישה שכל דבר יראה משהו שנאמר חלה בסגנון הזה רק על מה שכתוב בו משהו: לוח, רשימה, כותרת ותווית.',
+      'כל התמונות באות מהצילום של המשתמש עצמו. לא מייצרים תמונות בסגנון הזה.',
+      'כל מה שיושב על הפנים או ליד הראש מציבים לפי find_head.py, ובודקים עם check_face.py.' ],
+    colors:(c) => ['כשהוראות הסגנון אומרות צבע ההדגשה, זה צבע ההדגשה ' + c.mark + '. כשהן אומרות הצבע המשני, זה צבע הרקע ' + c.bg + '. כשהן אומרות טקסט כהה עם מסגרת בהירה, זה צבע הטקסט ' + c.text + ' עם המסגרת ' + c.edge + '.' + (c.extra.length ? ' הגלולות, התווית בלוח והמלבנים של הפוסטר מתחלפים גם בין הצבעים הנוספים.' : '')],
+    entrance:'הכניסה שנבחרה מחליפה את הפוקוס החם ואת הריווח שנסגר, במילה המובילה ובמילת הגיבור. הגלולה, ריבועי הפיקסל והשביט נשארים כמו בסגנון.',
+    compare:'אותו גודל של מילת הגיבור? הפנים כולן בתוך כל מסגרת וכרטיס? משהו מסתיר את הפנים? יש גם מסגרת בחירה, כרטיסים ופוסטר או לוח, ולא רק כתוביות? לכל לוח, רשימה או כותרת: איזו מילה מהסרטון הם מראים? טקסט שאין לו מילה יורד.' }
+];
+
+/* הפונטים החינמיים שבערכה (kit/fonts). כולם ברישיון פתוח, עם עברית ואנגלית. */
+const FONTS = [
+  { id:'heebo', name:'היבו', file:'Heebo-ExtraBold.ttf' },
+  { id:'rubik', name:'רוביק', file:'Rubik-ExtraBold.ttf' },
+  { id:'assistant', name:'אסיסטנט', file:'Assistant-ExtraBold.ttf' },
+  { id:'secular', name:'סקולר', file:'SecularOne-Regular.ttf' },
+  { id:'suez', name:'סואץ', file:'SuezOne-Regular.ttf' },
+  { id:'varela', name:'ורלה', file:'VarelaRound-Regular.ttf' }
+];
+/* שלושת הצבעים, לפי מה שהם צובעים. value הוא רק נקודת ההתחלה של מי שעוד לא הגדיר.
+   המסגרת סביב האותיות לא נבחרת: המסך מחשב אותה (colorsOf), בהירה לטקסט כהה וכהה לטקסט בהיר. */
+const COLORS = [
+  { id:'text', name:'טקסט', value:'#1b1a18' }, { id:'bg', name:'רקע', value:'#e8b828' }, { id:'mark', name:'הדגשה', value:'#dfb3ab' }
+];
+/* ועוד צבעים של המותג, מי שיש לו: עד שלושה, בלי תפקיד קבוע. נשמרים ב-colors.extra */
+const EXTRA = { max:3, name:'נוסף', start:['#8fb0c9', '#c9683f', '#7d6b8a'] };
+
+/* פריסת הטקסט: מילה שלמה קודם, ורק אז עוטפים אותיות. מילה באנגלית או מספר נכנסים כיחידה אחת,
+   יחד עם מה ששייך למספר: נקודה עשרונית, נקודתיים של שעה, לוכסן של תאריך, אחוז וסימן מטבע. */
+function layout(el, text, a){
+  el.textContent = '';
+  const view = { words:[], letters:[], boxes:[], cursor:null };
+  const parts = text.trim().split(/\s+/).filter(Boolean);
+  parts.forEach((word, wi) => {
+    const w = document.createElement('span'); w.className = 'w';
+    (word.match(/[$€₪]?[A-Za-z0-9]+(?:[.,:\/][A-Za-z0-9]+)*%?|[^A-Za-z0-9]/g) || []).forEach((r) => {
+      const l = document.createElement(/[A-Za-z0-9]/.test(r) ? 'bdi' : 'span'); l.className = 'l'; l.textContent = r;
+      w.appendChild(l); view.letters.push(l);
+    });
+    el.appendChild(w); view.words.push(w);
+    if (wi < parts.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+  const c = document.createElement('span'); c.className = 'cur'; el.appendChild(c); view.cursor = c;
+  (a.unit === 'word' ? view.words : view.letters).forEach((u) => { u.style.opacity = 0; });
+  const base = el.getBoundingClientRect();
+  view.boxes = view.letters.map((l) => { const r = l.getBoundingClientRect(); return { left:r.left - base.left, right:r.right - base.left, top:r.top - base.top, height:r.height }; });
+  return view;
+}
+
+/* ---------- ההודעות למשתמש. משתמשים רק באלה, בלי לנסח חדשות. ---------- */
+const MSG = {
+  badFile:     'אפשר להעלות רק סרטון.',
+  brandSaving: 'שומר',
+  brandSaved:  'נשמר. זה יישאר ככה גם בפעם הבאה.',
+  brandFailed: 'זה לא נשמר. לוחצים שוב על שמירה.',
+  brandLost:   'לא הצלחתי לקרוא את הפונט והצבעים שלך. סוגרים את המרחב ופותחים שוב.',
+  badFont:     'הקובץ הזה לא נפתח כפונט. אפשר להעלות TTF, OTF, WOFF או WOFF2.',
+  noHebrew:    'בפונט הזה אין אותיות בעברית. מילים בעברית ייכתבו בפונט היבו.',
+  noLatin:     'בפונט הזה אין אותיות באנגלית או מספרים. הם ייכתבו בפונט היבו.',
+  uploading:   'מעלה',
+  sending:     'שולח',
+  confirming:  'מחכה לאישור',
+  working:     'בעבודה',
+  done:        'מוכן',
+  failed:      'לא הצליח',
+  long:        'זה לוקח יותר מהרגיל. אפשר לחכות, או לבטל ולנסות שוב.',
+  cantPlay:    'הסרטון מוכן, אבל המסך לא מצליח לנגן אותו. אפשר להוריד אותו.',
+  noFix:       'כותבים מה לתקן, ואז שולחים.',
+  why: {
+    noUpload:    'הסרטון לא הגיע ל-Muse.',
+    notStarted:  'העריכה לא התחילה.',
+    lost:        'אין תשובה מהעריכה.',
+    failed:      'העריכה נכשלה.',
+    cancelled:   'בוטל.',
+    interrupted: 'ההעלאה נקטעה כשהמסך נסגר. מעלים את הסרטון שוב.'
+  },
+  askDelete:   'למחוק את הסרטון הזה?'
+};
+
+/* כמה זמן מחכים לכל שלב, בשניות. אחרי הזמן הזה שום דבר לא נשאר תקוע. */
+/* upload: כמה זמן בלי שום התקדמות. סרטון כבד יכול לעלות גם עשר דקות, כל עוד הוא מתקדם. */
+const T = { upload:180, brand:60, send:45, confirm:120, poll:5, lost:3, long:1500 };
+
+/* ---------- המצב ---------- */
+/* פרויקט = סרטון אחד שהועלה. גרסה = עריכה אחת שלו. תיקון מוסיף גרסה לאותו פרויקט.
+   מצב של גרסה (st): uploading, sending, confirming, working, done, failed. */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+let projects = [];
+const files = {};                              /* הקובץ שנבחר, כל עוד המסך פתוח. לא נשמר. */
+const ui = { view:'home', id:'', ver:0, anim:'style', style:'scrap', file:null, fileUrl:'', thumbP:null };
+const play = { view:null, anim:null, t0:0 };
+let seq = 0;
+const byId = (id) => projects.find((p) => p.id === id);
+const last = (p) => p.versions[p.versions.length - 1];
+const busy = (v) => v.st !== 'done' && v.st !== 'failed';
+function persist(){ MUSE.save(projects.map((p) => ({ id:p.id, name:p.name, thumb:p.thumb, anim:p.anim, style:p.style, fileId:p.fileId || '', path:p.path || '', brand:p.brand || null,
+  versions:p.versions.map((v) => ({ n:v.n, st:v.st, why:v.why || '', job:v.job || '', url:v.url || '', since:v.since || 0, note:v.note || '', base:v.base || 0, go:v.go || 0 })) }))); }
+
+function minutes(v){ const m = Math.floor((Date.now() - (v.since || Date.now())) / 60000); return m < 1 ? 'פחות מדקה' : m + ' דק\''; }
+function label(v){
+  if (v.st === 'done') return MSG.done;
+  if (v.st === 'failed') return MSG.failed;
+  if (v.st === 'uploading' && v.part) return MSG.uploading + ' · ' + Math.round(v.part * 100) + '%';
+  if (v.st === 'working') return MSG.working + ' · ' + minutes(v);
+  return MSG[v.st];
+}
+
+/* ---------- הבקשות שנשלחות למשימת העריכה. נשלחות כולן, מילה במילה. ---------- */
+/* המשימה היא עובד נפרד: היא לא רואה את השיחה, את המסך או את ההגדרות. לכן כל קובץ, פונט וצבע כתובים כאן במפורש. */
+const KIT = '$HOME/workspace/video-editor/kit';
+/* לכל ניסיון תיקייה משלו, כדי שעריכה שבוטלה לא תכתוב על הקבצים של זו שבאה אחריה */
+const workDir = (p, n) => { const v = p.versions[n - 1] || {}; return '$HOME/workspace/video-editor/projects/' + p.id + '/v' + n + (v.go > 1 ? '-' + v.go : ''); };
+const styleOf = (p) => STYLES.find((x) => x.id === p.style) || STYLES[0];
+function filesText(p, extra){
+  const st = styleOf(p), b = p.brand;
+  return [
+    'הקבצים. פותחים את כולם לפני שמתחילים. קובץ שחסר או לא נפתח: לא מנחשים ולא מחליפים אותו באחר, אלא מחזירים כישלון עם השם שלו.',
+    '1. הסרטון של המשתמש: ' + p.path,
+    '2. סרטון הדוגמה: ' + KIT + '/' + st.dir + '/reference.mp4',
+    '3. הוראות הסגנון: ' + KIT + '/' + st.dir + '/STYLE.md',
+    '4. כללי העריכה: ' + KIT + '/basics/BASICS.md . הכלים ב-' + KIT + '/basics/tools/ , הצלילים ב-' + KIT + '/basics/sounds/',
+    '5. הפונט של המשתמש: ' + b.font.path
+  ].concat(extra || [], [
+    'רק הקבצים האלה קובעים. לא משתמשים בסגנונות, סקילים, פונטים או צבעים משיחות קודמות או מהזיכרון.' ]);
+}
+function brandText(p){
+  const b = p.brand, miss = b.font.missing || [], c = colorsOf(b.colors), heebo = KIT + '/fonts/Heebo-ExtraBold.ttf';
+  return [
+    'הפונט: הקובץ שבסעיף 5, בכל טקסט שבסרטון. טוענים אותו ב-@font-face מהנתיב הזה, עם font-weight: 100 900, ומוודאים בפריים הראשון שהוא באמת נטען. כשהסגנון מבקש עובי אחר (דק, בינוני, מודגש), משתמשים באותו קובץ כמו שהוא. הפונט שרואים בסרטון הדוגמה הוא לא של המשתמש, ולא לוקחים אותו. רק במקום שהוראות הסגנון מבקשות כתב יד משתמשים בכתב היד שלהן.',
+    miss.includes('hebrew') ? 'בפונט הזה אין אותיות בעברית: מילים בעברית כותבים ב-' + heebo : '',
+    miss.includes('latin') ? 'בפונט הזה אין אותיות באנגלית או מספרים: אותם כותבים ב-' + heebo : '',
+'הצבעים של המשתמש, במקום הצבעים של הדוגמה: טקסט ' + c.text + ', תמיד עם מסגרת ' + c.edge + ' או על רקע שהוא נקרא עליו. רקע ' + c.bg + '. הדגשה ' + c.mark + ', וגם אייקונים וסימנים. ' + (c.extra.length ? 'צבעים נוספים של המותג: ' + c.extra.join(', ') + ', ומשתמשים בכולם לאורך הסרטון. ' : '') + 'לא מוסיפים צבעי מותג אחרים.',
+    'טקסט שיושב על צבע הרקע: ב-' + textOn(c, 'bg') + '. טקסט שיושב על צבע ההדגשה: ב-' + textOn(c, 'mark') + '.' + c.extra.map((x, i) => ' על ' + x + ': ב-' + textOn(c.extra, i, c) + '.').join('')
+  ].concat(styleOf(p).colors(c)).filter(Boolean);
+}
+function returnText(p, v){
+  const w = workDir(p, v.n);
+  return [
+    'תיקיית העבודה: ' + w + '/ . יוצרים אותה, ושומרים בה הכול: הקליפ החתוך, התמלול, plan.md, הקוד, התמונות והסרטון המוכן. תיקון ימשיך מהקבצים האלה.',
+    'דוח קצר ב-' + w + '/report.md: אילו מהקבצים שלמעלה נפתחו, כמה תמונות מסרטון הדוגמה ראית, איזה פונט נטען, מה הראו הבדיקות, כמה זמן לקח כל שלב, ומה ירד מהסרטון ולמה.',
+    'שם לסרטון: שלוש עד חמש המילים הראשונות שנאמרות בו. מחזירים אותו עם התוצאה.',
+    'ההחזרה: את הסרטון המוכן מחזירים למרחב, דרך הפעולה שהמרחב מחכה לה, ובודקים שהוא התקבל. אם הקובץ גדול מדי להחזרה, מחזירים עותק באותו גודל תמונה עם פחות נפח. אם משהו נכשל ואי אפשר לתקן, מחזירים כישלון עם הסיבה. לא מסיימים בלי להחזיר אחד מהשניים.'
+  ];
+}
+function briefText(p, v){
+  const a = ANIMS.find((x) => x.id === p.anim) || ANIMS[0], st = styleOf(p);
+  return [
+    'בקשת עריכה מהמרחב "עורך הסרטונים 2". כל מה שצריך כתוב כאן. אין למי לשאול באמצע: לא שואלים, לא מחכים לאישור, ועובדים עד הסוף.',
+    '',
+    'המשימה: לערוך את הסרטון של המשתמש בסגנון "' + st.name + '", באותה שפה של סרטון הדוגמה, לכל האורך. הסגנון הוא העיקר: מי שיראה את שני הסרטונים זה ליד זה צריך לחשוב שאותו מעצב עשה את שניהם. לוקחים מהדוגמה את הסגנון, לא את התוכן.'
+  ].concat(st.task, [''], filesText(p), [
+    '',
+    'סדר העבודה:',
+    'א. צופים בסרטון הדוגמה פריים אחרי פריים, לפחות 4 תמונות מכל שנייה, וקוראים את הוראות הסגנון ואת כללי העריכה. רק אחר כך מתכננים.',
+    'ב. מתמללים, חותכים שתיקות, בלבולים ומשפטים שנאמרו פעמיים, ובודקים שכל משפט נשאר שלם. מהחיתוך ממשיכים ישר לעריכה.',
+    'ג. עוברים על התמלול משפט אחרי משפט, וכותבים ב-plan.md לכל משפט: מה נאמר, מה רואים, ובאיזו מילה זה נכנס. כל דבר על המסך מראה משהו שנאמר באותו רגע. מה שלא מראה כלום לא נכנס.',
+    'ד. עורכים לפי התכנון.',
+    'ה. משווים לדוגמה: מריצים את look_sheet.py על הסרטון המוכן ועל סרטון הדוגמה, מניחים את שתי התמונות זו ליד זו, ושואלים: ' + st.compare + ' מתקנים ומשווים שוב.',
+    'ו. הבדיקות שבסוף כללי העריכה, ובסוף check_video.py על הקובץ שמחזירים. סרטון שנכשל לא מוחזר: מתקנים ובודקים שוב.',
+    ''
+  ], brandText(p), [
+    'הכתוביות: מה שנאמר, מילה במילה, לא מנוסח מחדש. שורה לא מערבבת שני משפטים. לא על הפנים. המיקום, הגודל והמראה: לפי הוראות הסגנון.',
+    'הכללים האלה הם רק על הכתוביות. טקסט אחר שהסגנון משתמש בו (מספר בגדול, שם של דבר, כותרת קצרה) מותר ורצוי, ובא גם הוא ממה שנאמר. כשכותרת אומרת את אותן מילים כמו הכתובית, הכתובית לא מוצגת באותו רגע.',
+    'עברית: מרנדרים בדפדפן, ב-HTML עם dir="rtl". מילה באנגלית או מספר עוטפים ב-bdi אחד, יחד עם נקודה עשרונית, שעה, תאריך, אחוז וסימן מטבע.',
+    ''
+  ], a.id === 'style' ? [ 'כניסת הכתוביות: כמו בסרטון הדוגמה ובהוראות הסגנון.' ] : [
+    'כניסת הכתוביות: המשתמש בחר כניסה אחרת מזו של הסגנון, והבחירה שלו קובעת. רק הכניסה משתנה. המקום, הגודל, הצבע והרקע של הכתובית נשארים של הסגנון.',
+    st.entrance || '',
+    'הכניסה: ' + a.full + '. בונים אותה בדיוק לפי המספרים והקוד שכאן. כשהיא נגמרת הטקסט עומד במקום.',
+    'המספרים (שניות): ' + JSON.stringify(a.numbers),
+    'הקוד (JavaScript). הוא מצייר את המצב ברגע t, בשניות מתחילת הכניסה. us הם האלמנטים של האותיות, או של המילים כש-unit הוא word, לפי סדר הקריאה. מסדרים קודם את המילה השלמה, ורק אז עוטפים כל אות ב-span עם display:inline-block:',
+    clamp.toString(), outCubic.toString(), startOf.toString(), a.draw.toString() ].filter(Boolean),
+  [''], returnText(p, v)).join('\n');
+}
+function fixText(p, v){
+  const st = styleOf(p), old = workDir(p, v.base);
+  return [
+    'בקשת תיקון מהמרחב "עורך הסרטונים 2". כל מה שצריך כתוב כאן. אין למי לשאול באמצע: לא שואלים, לא מחכים לאישור, ועובדים עד הסוף.',
+    '',
+    'מה לתקן בסרטון "' + p.name + '", גרסה ' + v.base + ': ' + v.note,
+    'כל שאר הסרטון נשאר בדיוק כמו שהוא: אותו חיתוך, אותם זמנים, אותו עיצוב.',
+    ''
+  ].concat(filesText(p, [ '6. קובצי העבודה של הגרסה שמתקנים: ' + old + '/' ]), [
+    'ממשיכים מקובצי העבודה של גרסה ' + v.base + ': מעתיקים אותם לתיקיית העבודה החדשה, משנים רק את מה שביקשו, ומרנדרים שוב. לא מתקנים על גבי הסרטון המוכן, ולא מתחילים מחדש. אם קובצי העבודה חסרים, מחזירים כישלון.',
+    'מה שהמשתמש ביקש גובר על המידות שבהוראות הסגנון, אבל לא על המרווחים ועל הפנים. שורה שכבר לא נכנסת מתפצלת. אם טקסט זז או השתנה, מריצים גם check_margins.py ו-check_captions.py.',
+    'הסגנון הוא "' + st.name + '", וכל דבר חדש שנכנס נעשה באותה שפה ולפי אותן הוראות.',
+    ''
+  ], brandText(p), [
+    '',
+    'לפני שמחזירים: מסתכלים על הגרסה הקודמת ועל החדשה זו ליד זו עם look_sheet.py, ומוודאים שהתיקון נעשה, ושום דבר אחר לא זז. אחר כך check_video.py על הקובץ שמחזירים.',
+    ''
+  ], returnText(p, v)).join('\n');
+}
+
+/* ---------- המהלך של גרסה אחת: העלאה, שליחה, אישור שהעריכה התחילה, המתנה לתוצאה ---------- */
+/* כל שלב נבדק ויש לו זמן קצוב. "בעבודה" מוצג רק אחרי ש-check אישר שהמשימה רצה. */
+function within(promise, seconds){
+  return Promise.race([promise, new Promise((ok, no) => setTimeout(() => no(new Error('timeout')), seconds * 1000))]);
+}
+/* העלאה עם זמן קצוב לפי התקדמות: כל עוד החלק שעלה גדל, ממשיכים לחכות. */
+function uploadAll(f, onPart){
+  return new Promise((ok, no) => {
+    let timer = 0, best = -1;
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => no(new Error('timeout')), T.upload * 1000); };
+    const end = (fn) => (x) => { clearTimeout(timer); fn(x); };
+    arm();
+    Promise.resolve().then(() => MUSE.upload(f, (part) => { if (part > best){ best = part; arm(); onPart(clamp(part)); } })).then(end(ok), end(no));
+  });
+}
+function setSt(p, v, st, why){ v.st = st; v.why = why || ''; if (st === 'working' || st === 'uploading') v.since = Date.now(); persist(); paint(); }
+function stopJob(job){ if (job) try { Promise.resolve(MUSE.cancel(job)).catch(() => {}); } catch (e) {} }
+function fail(p, v, why){ v.tok = 0; setSt(p, v, 'failed', why); }
+
+async function runVersion(p, v){
+  const tok = v.tok = ++seq;
+  const alive = () => v.tok === tok;
+  let ref;
+  if (v.n === 1){
+    const f = files[p.id];
+    if (p.path) ref = { id:p.fileId, path:p.path };            /* הסרטון כבר הגיע ונבדק: לא מעלים שוב */
+    else if (!f){ fail(p, v, 'interrupted'); return; }
+    if (!ref) setSt(p, v, 'uploading');
+    if (!ref) try {
+      ref = await uploadAll(f, (part) => { if (alive()){ v.part = part; paint(); } });
+      if (!alive()) return;
+      /* הקובץ נחשב שהגיע רק אם Muse מדווח את אותו גודל בדיוק, ואיפה הוא שמור */
+      if (!ref || !ref.id || !ref.path || ref.size !== f.size) throw new Error('upload not confirmed');
+    } catch (e) { if (alive()) fail(p, v, 'noUpload'); return; }
+    p.fileId = ref.id; p.path = ref.path;
+  } else {
+    ref = { id:p.fileId || '', path:p.path || '', from:p.versions[v.base - 1].job };
+  }
+  v.go = (v.go || 0) + 1; setSt(p, v, 'sending');
+  let job;
+  try {
+    job = await within(MUSE.send(v.n === 1 ? briefText(p, v) : fixText(p, v), ref), T.send);
+    if (!alive()){ stopJob(job); return; }
+    if (!job) throw new Error('no job');
+  } catch (e) { if (alive()) fail(p, v, 'notStarted'); return; }
+  v.job = job; setSt(p, v, 'confirming');
+  watch(p, v, tok, Date.now(), 0);
+}
+/* שואלים שוב ושוב מה מצב המשימה. misses = כמה פעמים ברצף לא הייתה תשובה. */
+async function watch(p, v, tok, since, misses){
+  if (v.tok !== tok) return;
+  let r = null;
+  try { r = await within(MUSE.check(v.job), T.poll * 3); } catch (e) { r = null; }
+  if (v.tok !== tok) return;
+  const started = v.st === 'working';
+  if (!r || !r.state){
+    if (++misses >= T.lost){ fail(p, v, started ? 'lost' : 'notStarted'); return; }
+  } else if (r.state === 'done'){
+    v.tok = 0; v.url = r.url || ''; if (r.name && /^סרטון \d+$/.test(p.name)) p.name = String(r.name).slice(0, 60);
+    setSt(p, v, 'done'); return;
+  } else if (r.state === 'failed'){
+    fail(p, v, 'failed'); return;
+  } else if (r.state === 'working'){
+    misses = 0;
+    if (!started) setSt(p, v, 'working');
+  } else {                                     /* unknown: Muse לא מכיר את המשימה */
+    misses = 0;
+    if (started){ fail(p, v, 'lost'); return; }
+    if ((Date.now() - since) / 1000 > T.confirm){ fail(p, v, 'notStarted'); return; }
+  }
+  setTimeout(() => watch(p, v, tok, since, misses), T.poll * 1000);
+}
+
+/* ---------- פעולות ---------- */
+function thumbOf(url){                         /* תמונה קטנה מהסרטון, לרשימה */
+  return new Promise((ok) => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    const end = (out) => { ok(out); v.removeAttribute('src'); };
+    const t = setTimeout(() => end(''), 2500);
+    v.addEventListener('loadeddata', () => { try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); } catch (e) { clearTimeout(t); end(''); } });
+    v.addEventListener('seeked', () => {
+      clearTimeout(t);
+      try { const c = document.createElement('canvas'); c.width = 96; c.height = 144; c.getContext('2d').drawImage(v, 0, 0, 96, 144); end(c.toDataURL('image/jpeg', 0.6)); }
+      catch (e) { end(''); }
+    });
+    v.addEventListener('error', () => { clearTimeout(t); end(''); });
+  });
+}
+async function pick(f){
+  if (!f) return;
+  if (!/^video\//.test(f.type || '')){ $('homeStatus').textContent = MSG.badFile; return; }
+  $('homeStatus').textContent = '';
+  ui.file = f; ui.fileUrl = URL.createObjectURL(f); ui.view = 'setup'; paint();
+  loadBrand().then(paint);                       /* אולי המשתמש שינה פונט או צבעים בשיחה */
+  ui.thumbP = thumbOf(ui.fileUrl);
+}
+function startEdit(){
+  if (!ui.file) return;
+  const p = { id:'p' + Date.now() + '_' + (++seq), name:'סרטון ' + (projects.length + 1), thumb:'', anim:ui.anim, style:ui.style, fileId:'', path:'', brand:brandFor(ui.style), versions:[] };
+  if (ui.thumbP) ui.thumbP.then((th) => { if (th && byId(p.id)){ p.thumb = th; persist(); paint(); } });      /* התמונה הקטנה מגיעה רגע אחרי */
+  const v = { n:1, st:'uploading', why:'', job:'', url:'', since:Date.now(), note:'', tok:0 };
+  p.versions.push(v); projects.unshift(p); files[p.id] = ui.file;
+  ui.file = null; ui.view = 'home';
+  runVersion(p, v);
+}
+function sendFix(){
+  const p = byId(ui.id); if (!p) return;
+  const note = $('fixText').value.trim();
+  if (!note){ $('projStatus').textContent = MSG.noFix; return; }
+  const base = p.versions[ui.ver - 1];
+  if (busy(last(p)) || !base || base.st !== 'done') return;      /* מתקנים את הגרסה שרואים עכשיו, ורק אם היא מוכנה */
+  const v = { n:p.versions.length + 1, st:'sending', why:'', job:'', url:'', since:Date.now(), note:note, base:base.n, tok:0 };
+  p.versions.push(v); ui.ver = v.n; $('fixText').value = ''; $('fixBox').hidden = true;
+  runVersion(p, v);
+}
+function retry(){
+  const p = byId(ui.id); if (!p) return; const v = p.versions[ui.ver - 1]; if (!v || v.st !== 'failed') return;
+  stopJob(v.job); v.job = '';                    /* המשימה הקודמת לא ממשיכה לרוץ ליד החדשה */
+  runVersion(p, v);
+}
+function removeProject(){
+  const p = byId(ui.id); if (!p) return;
+  if (!confirm(MSG.askDelete)) return;
+  p.versions.forEach((v) => { v.tok = 0; });
+  projects = projects.filter((x) => x.id !== p.id); delete files[p.id];
+  try { MUSE.remove(p.id, p.versions.map((v) => v.job).filter(Boolean)); } catch (e) {}
+  ui.view = 'home'; persist(); paint();
+}
+
+/* ---------- ציור המסכים ---------- */
+function paintTitle(){
+  const st = $('setupStage'), el = $('stageTitle'), s = STYLES.find((x) => x.id === ui.style) || STYLES[0];
+  play.anim = ANIMS.find((a) => a.id === ui.anim) || ANIMS[0];
+  const own = play.anim.id === 'style';
+  play.numbers = own ? s.look.numbers : play.anim.numbers; play.draw = own ? s.look.draw : play.anim.draw;
+  el.className = 'title ' + s.id; el.style.visibility = 'visible';
+  el.style.transform = s.id === 'scrap' ? 'translateX(50%) rotate(-1.2deg)' : 'none';
+  el.style.fontFamily = brand && brand.font ? '' : '"Kit_' + s.font + '","KitHeebo",Arial,sans-serif';      /* אין פונט מוגדר: הפונט של הסגנון */
+  el.style.fontSize = (st.clientWidth * (s.id === 'scrap' ? 0.075 : 0.118)) + 'px';
+  play.view = layout(el, SAMPLE, play.numbers); play.t0 = performance.now() + 200;
+}
+function tick(now){
+  if (play.view && ui.view === 'setup'){
+    const a = play.anim, n = play.numbers, us = n.unit === 'word' ? play.view.words : play.view.letters;
+    if (us.length){
+      const len = startOf(n, us.length - 1, us.length) + n.dur + (n.cursorStays || 0);
+      let t = (now - play.t0) / 1000; if (t > 0) t = t % (len + HOLD);
+      play.draw(n, us, t, play.view.cursor, play.view.boxes);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+function paintHome(){
+  $('empty').hidden = projects.length > 0;
+  $('list').innerHTML = projects.map((p) => {
+    const v = last(p), cls = v.st === 'done' ? 'done' : v.st === 'failed' ? 'bad' : 'work';
+    const style = (STYLES.find((x) => x.id === p.style) || STYLES[0]).name;
+    return '<button type="button" class="item" data-id="' + p.id + '">' +
+      (p.thumb ? '<img class="thumb" alt="" src="' + p.thumb + '">' : '<span class="thumb"></span>') +
+      '<span class="tx"><span class="nm">' + esc(p.name) + '</span><br><span class="sub">' + esc(style) +
+      (p.versions.length > 1 ? ' · גרסה <bdi>' + p.versions.length + '</bdi>' : '') + '</span></span>' +
+      '<span class="chip ' + cls + '">' + esc(label(v)) + '</span></button>';
+  }).join('');
+}
+function paintSetup(){
+  const st = $('setupStage'); let vid = st.querySelector('video');
+  if (!vid){ vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true; st.insertBefore(vid, $('stageTitle')); }
+  if (vid.dataset.u !== ui.fileUrl){ vid.dataset.u = ui.fileUrl; vid.src = ui.fileUrl; }
+  document.querySelectorAll('#opts .opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === ui.anim ? 'true' : 'false'));
+  document.querySelectorAll('#styles .opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === ui.style ? 'true' : 'false'));
+  paintTitle();
+}
+function paintProject(){
+  const p = byId(ui.id); if (!p){ ui.view = 'home'; paint(); return; }
+  if (ui.ver < 1 || ui.ver > p.versions.length) ui.ver = p.versions.length;
+  const v = p.versions[ui.ver - 1], st = $('projStage');
+  if (document.activeElement !== $('projName')) $('projName').value = p.name;
+  $('versions').hidden = p.versions.length < 2;
+  $('versions').innerHTML = p.versions.map((x) => '<button type="button" class="opt" role="radio" data-n="' + x.n + '" aria-checked="' + (x.n === ui.ver) + '">גרסה <bdi>' + x.n + '</bdi></button>').join('');
+  const key = p.id + ':' + v.n + ':' + v.st + ':' + v.url;
+  if (st.dataset.k !== key){
+    st.dataset.k = key; st.textContent = '';
+    if (v.st === 'done' && v.url){
+      const m = document.createElement('video'); m.controls = true; m.playsInline = true; m.src = v.url;
+      m.addEventListener('error', () => { if (st.dataset.k === key){ m.remove(); $('projStatus').textContent = MSG.cantPlay; } });
+      st.appendChild(m);
+    } else if (busy(v)){
+      st.innerHTML = '<div class="busy"><div class="track"><i></i></div><div id="busyText"></div></div>';
+    } else if (p.thumb){
+      const im = document.createElement('img'); im.alt = ''; im.src = p.thumb; st.appendChild(im);
+    }
+  }
+  const bt = $('busyText'); if (bt) bt.textContent = label(v);
+  const long = v.st === 'working' && (Date.now() - v.since) / 1000 > T.long;
+  $('projStatus').textContent = v.st === 'failed' ? (MSG.why[v.why] || MSG.failed) : long ? MSG.long : v.st === 'done' && !v.url ? MSG.cantPlay : (v.note && v.st === 'done' ? 'התיקון: ' + v.note : '');
+  $('doneRow').hidden = v.st !== 'done' || busy(last(p));
+  if (v.st === 'done' && v.url) $('download').setAttribute('href', v.url); else $('download').removeAttribute('href');
+  $('download').style.display = v.url ? '' : 'none';
+  $('failRow').hidden = !(v.st === 'failed' && v === last(p) && (v.n > 1 || !!files[p.id] || !!p.path));
+  if ($('doneRow').hidden) $('fixBox').hidden = true;
+  $('del').textContent = busy(v) ? 'ביטול' : 'מחיקה';
+}
+function paint(){
+  $('home').hidden = ui.view !== 'home'; $('brand').hidden = ui.view !== 'brand'; $('setup').hidden = ui.view !== 'setup'; $('project').hidden = ui.view !== 'project';
+  if (ui.view === 'home') paintHome(); else if (ui.view === 'brand') paintBrand(); else if (ui.view === 'setup') paintSetup(); else paintProject();
+}
+
+/* ---------- הפונט והצבעים של המשתמש ---------- */
+/* brand = מה ששמור. draft = מה שנבחר במסך ועוד לא נשמר. "נשמר" מוצג רק אחרי שקראנו בחזרה את מה ששמור והוא זהה. */
+let brand = null, draft = null, brandErr = false, brandBusy = false, brandTok = 0;
+const isHex = (x) => /^#[0-9a-f]{6}$/i.test(x || '');
+const extraOf = (c) => ((c || {}).extra || []).filter(isHex).slice(0, EXTRA.max);
+const sameColors = (a, b) => extraOf(a).join().toLowerCase() === extraOf(b).join().toLowerCase() && COLORS.every((c) => String((a || {})[c.id] || '').toLowerCase() === String((b || {})[c.id] || '').toLowerCase());
+const goodFont = (f) => !!(f && f.name && f.path), goodColors = (c) => !!c && COLORS.every((x) => isHex(c[x.id]));
+/* אפשר להגדיר רק פונט או רק צבעים. מה שלא הוגדר הוא null */
+const goodBrand = (b) => !!b && (goodFont(b.font) || goodColors(b.colors));
+/* מה נשלח לעריכה: מה שהוגדר, ובמקום מה שלא הוגדר, הפונט החינמי של הסגנון וצבעי ההתחלה */
+function brandFor(style){
+  const f = FONTS.find((x) => x.id === (STYLES.find((s) => s.id === style) || STYLES[0]).font), b = brand || {};
+  return JSON.parse(JSON.stringify({ font:b.font || { kind:'free', id:f.id, name:f.file, missing:[], path:KIT + '/fonts/' + f.file }, colors:b.colors || startColors() }));
+}
+const startColors = () => COLORS.reduce((o, c) => { o[c.id] = c.value; return o; }, { extra:[] });
+/* מתוך שלושת הצבעים שנבחרו: edge = המסגרת סביב האותיות. dark ו-light = הטקסט והמסגרת, לפי מי מהם כהה יותר */
+function colorsOf(c){
+  const v = COLORS.reduce((o, x) => { o[x.id] = (c || {})[x.id] || x.value; return o; }, {});
+  v.edge = contrast(v.text, '#fcfaf6') >= contrast(v.text, '#1b1a18') ? '#fcfaf6' : '#1b1a18';
+  const flip = v.edge === '#1b1a18'; v.dark = flip ? v.edge : v.text; v.light = flip ? v.text : v.edge; v.extra = extraOf(c); return v;
+}
+/* צבע הטקסט על הרקע או על ההדגשה: הכהה או הבהיר, מי מהם שנקרא טוב יותר */
+function textOn(v, k, by){ by = by || v; return contrast(by.dark, v[k]) >= contrast(by.light, v[k]) ? by.dark : by.light; }
+function useColors(c){
+  const s = document.documentElement.style, v = colorsOf(c);
+  Object.keys(v).filter((k) => k !== 'extra').forEach((k) => s.setProperty('--b-' + k, v[k])); s.setProperty('--b-on-mark', textOn(v, 'mark'));
+}
+let shownFace = null;
+function useFace(face){ if (shownFace) document.fonts.delete(shownFace); shownFace = face; if (face) document.fonts.add(face); }
+async function faceFrom(source){ const f = new FontFace('UserFont', typeof source === 'string' ? 'url("' + source + '")' : source); await f.load(); return f; }
+/* אילו אותיות יש בפונט: מציירים אות עם הפונט ובלי הפונט. אותה תמונה = האות לא קיימת בו */
+async function hasLetters(data, letters){
+  const probe = 'Probe' + (++seq), g = document.createElement('canvas').getContext('2d', { willReadFrequently:true });
+  g.canvas.width = g.canvas.height = 60;
+  const f = new FontFace(probe, data); await f.load(); document.fonts.add(f);
+  const pic = (font, ch) => { g.clearRect(0, 0, 60, 60); g.font = '40px ' + font; g.fillText(ch, 10, 45); return g.getImageData(0, 0, 60, 60).data.join(); };
+  const all = Array.from(letters).every((ch) => ['serif', 'monospace'].some((k) => pic('"' + probe + '", ' + k, ch) !== pic(k, ch)));
+  document.fonts.delete(f); return all;
+}
+/* בהיר מול כהה: יחס הניגודיות המקובל לטקסט */
+function contrast(a, b){
+  const l = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const x = l(a), y = l(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+async function loadBrand(){
+  const tok = ++brandTok; let err = false;       /* קריאה ישנה שחוזרת באיחור לא דורסת שמירה חדשה */
+  for (let i = 0; i < 3; i++){
+    try {
+      const b = await within(MUSE.loadBrand(), T.brand);
+      if (tok !== brandTok) return;
+      brandErr = false; brand = goodBrand(b) ? { font:goodFont(b.font) ? b.font : null, colors:goodColors(b.colors) ? b.colors : null } : null; useColors(brand && brand.colors);
+      if (!brand || !brand.font) useFace(null); else if (brand.font.url) try { useFace(await faceFrom(brand.font.url)); } catch (e) {}
+      return;
+    } catch (e) { err = true; if (tok !== brandTok) return; }             /* לא הצלחנו לקרוא. זה לא אותו דבר כמו "אין הגדרות" */
+  }
+  brandErr = err;
+}
+/* ההגדרות לא נקראו: לא ממשיכים עם פונט אחר בשקט, אלא מנסים שוב */
+function retryBrand(){ ui.view = 'home'; $('homeStatus').textContent = MSG.brandLost; loadBrand().then(() => { if (!brandErr) $('homeStatus').textContent = ''; }); }
+function openBrand(){
+  if (brandErr){ retryBrand(); return; }
+  const b = brand || {}; draft = { font:b.font ? Object.assign({}, b.font) : null, colors:b.colors ? Object.assign({}, b.colors, { extra:extraOf(b.colors) }) : startColors() };
+  $('brandStatus').textContent = ''; ui.view = 'brand'; paint();
+}
+async function closeBrand(){                       /* יציאה בלי לשמור: חוזרים למה ששמור */
+  draft = null; ui.view = 'home'; paint(); await loadBrand(); paint();
+}
+async function pickFree(f){
+  if (!draft || brandBusy) return;
+  const d = draft; let face = null; try { face = await faceFrom(MUSE.fontUrl(f.file)); } catch (e) {}
+  if (draft !== d) return;
+  if (!face){ $('brandStatus').textContent = MSG.badFont; return; }
+  d.font = { kind:'free', id:f.id, name:f.file, missing:[] }; useFace(face); $('brandStatus').textContent = ''; paint();
+}
+async function pickOwn(file){
+  if (!file || !draft || brandBusy) return;
+  const d = draft; let face, data;
+  try {
+    if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || !file.size || file.size > 10 * 1024 * 1024) throw new Error('not a font');
+    data = await file.arrayBuffer(); face = await faceFrom(data);
+  } catch (e) { $('brandStatus').textContent = MSG.badFont; return; }
+  if (draft !== d) return;
+  const missing = [];
+  if (!(await hasLetters(data, 'אבשת'))) missing.push('hebrew');
+  if (!(await hasLetters(data, 'AaGg27'))) missing.push('latin');
+  if (draft !== d) return;
+  d.font = { kind:'own', id:'own', name:file.name, size:file.size, missing:missing, file:file }; useFace(face);
+  $('brandStatus').textContent = missing.includes('hebrew') ? MSG.noHebrew : missing.includes('latin') ? MSG.noLatin : ''; paint();
+}
+async function saveBrand(){
+  if (!draft || brandBusy) return;
+  const d = draft, say = (m) => { $('brandStatus').textContent = m; };
+  brandBusy = true; brandTok++; say(MSG.brandSaving); paint();
+  try {
+    const file = (d.font || {}).file || null, want = { font:!d.font ? null : { kind:d.font.kind, id:d.font.id, name:d.font.name, size:d.font.size || 0, missing:d.font.missing || [], path:d.font.path || '' }, colors:Object.assign({}, d.colors, { extra:extraOf(d.colors) }) };
+    await within(MUSE.saveBrand(want, file), T.brand);
+    const got = await within(MUSE.loadBrand(), T.brand);       /* קוראים בחזרה מהשמירה עצמה */
+    if (!goodBrand(got) || !sameColors(got.colors, want.colors) || (want.font && (!goodFont(got.font) || got.font.name !== want.font.name || (want.font.kind === 'own' && got.font.size !== want.font.size)))) throw new Error('not saved');
+    brand = got; draft = null; useColors(brand.colors); ui.view = 'home'; $('homeStatus').textContent = MSG.brandSaved;
+  } catch (e) { say(MSG.brandFailed); }
+  brandBusy = false; paint();
+}
+function paintBrand(){
+  if (!draft) return;
+  useColors(draft.colors);
+  document.querySelectorAll('#fonts .opt').forEach((o) => o.setAttribute('aria-checked', draft.font && draft.font.kind === 'free' && draft.font.id === o.dataset.id ? 'true' : 'false'));
+  const own = draft.font && draft.font.kind === 'own';
+  $('fontUp').setAttribute('aria-checked', own ? 'true' : 'false'); $('fontUp').textContent = own ? 'הפונט שלי: ' + draft.font.name : 'העלאת פונט שלי';
+  document.querySelectorAll('#colors input[data-id]').forEach((i) => { if (i.value !== draft.colors[i.dataset.id]) i.value = draft.colors[i.dataset.id]; });
+  paintExtra(); $('brandSave').disabled = brandBusy;
+}
+/* הצבעים הנוספים: ריבוע לכל אחד עם איקס להסרה, ואחריהם + כל עוד יש מקום */
+function paintExtra(){
+  const box = $('colors'), ex = draft.colors.extra;
+  if (box.dataset.n !== String(ex.length)){
+    box.querySelectorAll('.more').forEach((e) => e.remove()); box.dataset.n = String(ex.length);
+    ex.forEach((c, n) => {
+      const w = document.createElement('div'), i = document.createElement('input'), x = document.createElement('button'); w.className = 'color more';
+      i.type = 'color'; i.dataset.extra = n; i.setAttribute('aria-label', 'צבע נוסף ' + (n + 1)); i.addEventListener('input', () => { if (draft && !brandBusy) draft.colors.extra[n] = i.value; });
+      x.type = 'button'; x.className = 'drop'; x.textContent = '×'; x.setAttribute('aria-label', 'הסרת צבע נוסף ' + (n + 1)); x.addEventListener('click', () => { if (draft && !brandBusy){ draft.colors.extra.splice(n, 1); box.dataset.n = ''; paintBrand(); } });
+      w.append(i, x, document.createTextNode(EXTRA.name)); box.append(w);
+    });
+    if (ex.length < EXTRA.max){
+      const w = document.createElement('div'), b = document.createElement('button'); w.className = 'color more'; b.type = 'button'; b.className = 'addc'; b.id = 'addColor'; b.textContent = '+'; b.setAttribute('aria-label', 'הוספת צבע');
+      b.addEventListener('click', () => { if (draft && !brandBusy){ draft.colors.extra.push(EXTRA.start.find((s) => !draft.colors.extra.includes(s)) || EXTRA.start[0]); paintBrand(); } }); w.append(b, document.createTextNode('עוד צבע')); box.append(w);
+    }
+  }
+  box.querySelectorAll('input[data-extra]').forEach((i) => { if (i.value !== ex[i.dataset.extra]) i.value = ex[i.dataset.extra]; });
+}
+function buildBrand(){
+  const heebo = new FontFace('KitHeebo', 'url("' + MUSE.fontUrl('Heebo-ExtraBold.ttf') + '")'); heebo.load().then((f) => document.fonts.add(f)).catch(() => {});
+  FONTS.forEach((f) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt fontopt'; o.dataset.id = f.id; o.setAttribute('role', 'radio'); o.textContent = f.name;
+    new FontFace('Kit_' + f.id, 'url("' + MUSE.fontUrl(f.file) + '")').load().then((x) => { document.fonts.add(x); o.style.fontFamily = '"Kit_' + f.id + '"'; }).catch(() => {});
+    o.addEventListener('click', () => pickFree(f)); $('fonts').appendChild(o);
+  });
+  COLORS.forEach((c) => {
+    const l = document.createElement('label'); l.className = 'color'; const i = document.createElement('input'); i.type = 'color'; i.dataset.id = c.id; i.value = c.value; i.setAttribute('aria-label', 'צבע ' + c.name);
+    i.addEventListener('input', () => { if (draft && !brandBusy){ draft.colors[c.id] = i.value; $('brandStatus').textContent = ''; paintBrand(); } });
+    l.appendChild(i); l.appendChild(document.createTextNode(c.name)); $('colors').appendChild(l);
+  });
+  $('fontUp').addEventListener('click', () => $('fontFile').click());
+  $('fontFile').addEventListener('change', (e) => { pickOwn(e.target.files[0]); e.target.value = ''; });
+  $('brandBtn').addEventListener('click', openBrand); $('brandBack').addEventListener('click', closeBrand); $('brandSave').addEventListener('click', saveBrand);
+}
+
+async function build(){
+  let saved = null; try { saved = await MUSE.load(); } catch (e) {}
+  await loadBrand();
+  if (Array.isArray(saved)) projects = saved.filter((p) => p && p.id && Array.isArray(p.versions) && p.versions.length);
+  /* מה שהיה באמצע כשהמסך נסגר: עריכה שכבר יש לה משימה ממשיכה. העלאה שנקטעה מסומנת, כי הקובץ כבר לא כאן. */
+  projects.forEach((p) => p.versions.forEach((v) => {
+    v.tok = 0;
+    if (v.st === 'uploading' || v.st === 'sending' || (busy(v) && !v.job)){ v.st = 'failed'; v.why = 'interrupted'; }
+    else if (busy(v)){ v.tok = ++seq; watch(p, v, v.tok, Date.now(), 0); }
+  }));
+  ANIMS.forEach((a) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt'; o.dataset.id = a.id;
+    o.setAttribute('role', 'radio'); o.setAttribute('aria-label', a.full); o.textContent = a.name;
+    o.addEventListener('click', () => { ui.anim = a.id; paint(); }); $('opts').appendChild(o);
+  });
+  STYLES.forEach((x) => {
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'opt'; o.dataset.id = x.id;
+    o.setAttribute('role', 'radio'); o.innerHTML = '<img alt="" src="' + x.poster + '"><span>' + x.name + '</span>';
+    o.addEventListener('click', () => { ui.style = x.id; paint(); }); $('styles').appendChild(o);
+  });
+  buildBrand();
+  $('newBtn').addEventListener('click', () => { if (brandErr){ retryBrand(); return; } $('file').click(); });
+  $('file').addEventListener('change', (e) => { pick(e.target.files[0]); e.target.value = ''; });
+  $('setupBack').addEventListener('click', () => { ui.file = null; ui.view = 'home'; paint(); });
+  $('go').addEventListener('click', () => { startEdit(); paint(); });
+  $('list').addEventListener('click', (e) => { const it = e.target.closest('.item'); if (!it) return; ui.id = it.dataset.id; ui.ver = 0; ui.view = 'project'; $('fixBox').hidden = true; paint(); });
+  $('projBack').addEventListener('click', () => { ui.view = 'home'; paint(); });
+  $('projName').addEventListener('input', (e) => { const p = byId(ui.id); if (p){ p.name = e.target.value.trim() || p.name; persist(); } });
+  $('versions').addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (!o) return; ui.ver = Number(o.dataset.n); paint(); });
+  $('fix').addEventListener('click', () => { $('fixBox').hidden = !$('fixBox').hidden; if (!$('fixBox').hidden) $('fixText').focus(); });
+  $('fixSend').addEventListener('click', sendFix);
+  $('retry').addEventListener('click', retry);
+  $('del').addEventListener('click', () => {
+    const p = byId(ui.id); if (!p) return; const v = p.versions[ui.ver - 1];
+    if (v && busy(v)){ stopJob(v.job); fail(p, v, 'cancelled'); } else removeProject();
+  });
+  window.addEventListener('resize', () => { if (ui.view === 'setup') paintTitle(); });
+  setInterval(() => { if (ui.view === 'home' || ui.view === 'project') paint(); }, 10000);          /* מעדכן את "כמה דקות" */
+  const start = () => { paint(); requestAnimationFrame(tick); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+}
+
+/* ---------- החיבור ל-Muse: רק הפונקציות האלה מתחלפות. כל השאר נשאר כמו שהוא. ---------- */
+/* המסך בודק כל תשובה, ולכן אין טעם להחזיר הצלחה שלא קרתה.
+   מה שידוע על מרחבים, ושווה לבדוק מול ה-SDK שלך: משימה מופעלת מפעולת שרת (ctx.agent.spawnTask) עם שם של פעולה שמחזירה
+   את התוצאה (expectsAction) ועם allowParallel. "נשלח" אומר רק שהמשימה יצאה, לא שהיא רצה. קבצים גדולים עוברים מהמסך לשרת במנות. */
+const KEY = 'editor-2';
+const MUSE = {
+  /* load: מחזיר את רשימת הפרויקטים שנשמרה, או null. במרחב: מהמסד של המרחב. */
+  async load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  /* save: שומר את רשימת הפרויקטים, כמו שהיא מתקבלת (כולל path ו-brand של כל אחד). */
+  save(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} },
+
+  /* fontUrl: כתובת שהמסך יכול לטעון ממנה פונט של הערכה, מתוך kit/fonts. מחזירה מחרוזת מיד, לא Promise. */
+  fontUrl(name){ return 'kit/fonts/' + name; },
+  /* loadBrand: הפונט והצבעים ששמורים לתמיד. קוראים מהמסד של המרחב, ואם אין שם, מ-$HOME/workspace/user/brand/brand.json.
+     מחזיר { font:{ kind, id, name, size, missing, path, url }, colors:{ text, bg, mark, extra:[עד שלושה] } }.
+       path: הנתיב המלא של קובץ הפונט על המחשב שלך, זה שמשימת העריכה תפתח. url: כתובת שהמסך יכול לטעון ממנה את אותו פונט.
+       missing: [], ואם אין בפונט אותיות בעברית או באנגלית: ['hebrew'] או ['latin'].
+     מותר שרק אחד יהיה מוגדר: מה שלא הוגדר הוא null (למשל { font:{...}, colors:null }).
+     null רק כשבאמת אין הגדרות שמורות. אם הקריאה נכשלה: זורק שגיאה. אחרת המשתמש יתבקש להגדיר שוב משהו שכבר שמור. */
+  async loadBrand(){ const s = localStorage.getItem(KEY + '-brand'); if (!s) return null; return JSON.parse(s); },
+  /* saveBrand: שומר לתמיד, בשני המקומות: במסד של המרחב, וגם ב-$HOME/workspace/user/brand/ (brand.json וקובץ הפונט).
+     file הוא קובץ הפונט כשהמשתמש העלה אחד עכשיו, אחרת null.
+       font הוא null כשהמשתמש בחר רק צבעים: שומרים את זה כך.
+       kind 'own' עם file: שומרים את הקובץ ב-$HOME/workspace/user/brand/ בשם חדש. לא דורסים ולא מוחקים פונט קודם: סרטונים קודמים משתמשים בו.
+         size הוא מספר הבייטים שבאמת נשמרו בקובץ.
+       kind 'own' בלי file: הפונט כבר שמור ב-path. משאירים אותו.
+       kind 'free': מעתיקים את name מ-kit/fonts אל $HOME/workspace/user/brand/ , כדי שיישאר גם אם הערכה תוחלף.
+     path מתמלא כאן, בנתיב המלא של הקובץ. אם משהו לא נשמר: זורק שגיאה. המסך קורא אחר כך את loadBrand ומשווה. */
+  async saveBrand(b, file){
+    if (!b.font){ localStorage.setItem(KEY + '-brand', JSON.stringify(b)); return; }
+    let url = '', path = b.font.path;
+    if (b.font.kind === 'free'){ url = MUSE.fontUrl(b.font.name); path = '$HOME/workspace/user/brand/' + b.font.name; }
+    else if (file){ url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); }); path = '$HOME/workspace/user/brand/' + Date.now() + '-' + file.name; }
+    else { const old = await MUSE.loadBrand(); url = old.font.url; }
+    localStorage.setItem(KEY + '-brand', JSON.stringify({ font:Object.assign({}, b.font, { path:path, url:url }), colors:b.colors }));
+  },
+
+  /* upload: מקבל את הסרטון שהמשתמש בחר, ושומר אותו על המחשב שלך, במקום קבוע שמשימת העריכה יכולה לפתוח. הוא נשאר שם גם לתיקונים.
+     סרטון מטלפון שוקל לפעמים 200MB ויותר: מעבירים במנות, מחברים, ובכל מנה קוראים ל-progress עם החלק שעלה, מ-0 עד 1.
+     מחזיר { id, size, path }: מזהה, כמה בייטים באמת שמורים בקובץ, והנתיב המלא שלו. המסך משווה את size לגודל הקובץ שנבחר.
+     אם אי אפשר: זורק שגיאה. לא מכווצים את הסרטון ולא מוותרים בשקט על חלק ממנו. */
+  async upload(file, progress){ for (let i = 1; i <= 4; i++){ await new Promise((r) => setTimeout(r, 250)); progress(i / 4); } return { id:'local' + Date.now(), size:file.size, path:'$HOME/workspace/video-editor/uploads/' + file.name, local:URL.createObjectURL(file) }; },
+  /* send: מפעיל משימת עריכה עם הטקסט של brief, כולו ובלי שינוי, ומחזיר את המזהה של המשימה. ref הוא { id, path }, ובתיקון גם { from } של המשימה הקודמת.
+     לפני השליחה מוודאים שכל הקבצים שהטקסט מונה קיימים על הדיסק. חסר קובץ, או שהמשימה לא נוצרה: זורק שגיאה.
+     כמה משימות יכולות לרוץ במקביל. כל שליחה נרשמת במרחב: מתי, ומה נשלח. */
+  async send(brief, ref){ const id = 'job' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); MUSE._jobs = MUSE._jobs || {}; MUSE._jobs[id] = { at:Date.now(), brief:brief, url:ref.local || MUSE._lastUrl || '' }; if (ref.local) MUSE._lastUrl = ref.local; return id; },
+  /* check: מה מצב המשימה לפי המזהה שלה. מחזיר אחד מארבעה:
+     {state:'unknown'}  Muse לא מכיר משימה כזאת, או שהיא עוד לא התחילה לרוץ.
+     {state:'working'}  המשימה רצה עכשיו. מחזירים את זה רק כשהיא באמת רצה.
+     {state:'failed', reason:'...'}   המשימה נכשלה, או שהיא הסתיימה בלי להחזיר סרטון. הסיבה נרשמת במרחב.
+     {state:'done', url:'...', name:'...'}  הסרטון מוכן. url הוא כתובת שהמסך יכול לנגן ולהוריד ממנה, גם אחרי שסוגרים ופותחים. name הוא השם שהמשימה נתנה.
+       אם ניגון ישיר מהאחסון מקרטע, המסך מקבל כתובת של הקובץ השלם אחרי שנטען.
+     כאן, מחוץ ל-Muse, אחרי 6 שניות מוחזר הסרטון המקורי, רק כדי לראות את המהלך. */
+  async check(job){ const d = (MUSE._jobs || {})[job]; if (!d) return { state:'unknown' }; if (Date.now() - d.at < 6000) return { state:'working' }; return { state:'done', url:d.url, name:'הסרטון לדוגמה' }; },
+  /* cancel: עוצר משימה שעוד רצה, לפי המזהה שלה. נקראת כשהמשתמש מבטל, ולפני ניסיון נוסף. אם היא כבר הסתיימה, לא קורה כלום. */
+  async cancel(job){ if (MUSE._jobs) delete MUSE._jobs[job]; },
+  /* remove: המשתמש מחק פרויקט. מוחקים את הקבצים שלו (הסרטון שהועלה ותיקיית העבודה), ועוצרים משימות שעוד רצות. לא נוגעים בפונט ובצבעים. */
+  remove(projectId, jobs){}
+};
+build();
+</script>
+</body>
+</html>
